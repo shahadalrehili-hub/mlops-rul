@@ -104,3 +104,5 @@ One sensor, simulated faults, no tuning — a feasibility check for the research
 
 ## 4. Data
 NASA C-MAPSS (Saxena et al. 2008), NASA Prognostics Data Repository. Not included here.
+
+CI: Jenkins runs the smoke test on every push to main.
