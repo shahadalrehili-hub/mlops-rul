@@ -1,0 +1,56 @@
+{
+  "deployed_model": "LightGBM",
+  "ddm_threshold_source": "validation engines",
+  "seeds": 5,
+  "calibration_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "fleet_size": 20,
+  "engines_before": 60,
+  "engines_after": 100,
+  "ddm_error_threshold_flights": 11.246092953328768,
+  "calibrated": {
+    "ddm_eng": 3.0,
+    "ddm_eng_zero_alarms_reached": true,
+    "adw_eng": 0.002,
+    "adw_eng_zero_alarms_reached": true,
+    "ddm_imm": 8.0,
+    "ddm_imm_zero_alarms_reached": true,
+    "ddm_del": 10.0,
+    "ddm_del_zero_alarms_reached": false,
+    "adw_imm": 1e-12,
+    "adw_imm_zero_alarms_reached": false,
+    "adw_del": 1e-12,
+    "adw_del_zero_alarms_reached": false,
+    "psi": 3.871978588231211,
+    "thr_eng": 12.918835494237857,
+    "psi_res": 0.16668758051581373
+  },
+  "library_default": {
+    "ddm_imm": 3.0,
+    "ddm_del": 3.0,
+    "adw_imm": 0.002,
+    "adw_del": 0.002,
+    "psi": 0.25,
+    "ddm_eng": 3.0,
+    "adw_eng": 0.002,
+    "thr_eng": 12.918835494237857,
+    "psi_res": 0.25
+  },
+  "psi": {
+    "bins": 10,
+    "window_rows": 1000,
+    "every_rows": 100,
+    "reference": "FD001 training data"
+  },
+  "psi_on_residuals": {
+    "twin": "ridge per sensor, fitted on 80% of FD001 training engines",
+    "reference": "twin residuals of the other 20% (held out)"
+  },
+  "fault_sensor": "s4 (T50)",
+  "fault_sd": 6.688309292918428
+}

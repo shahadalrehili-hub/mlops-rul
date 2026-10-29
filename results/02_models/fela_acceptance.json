@@ -1,0 +1,39 @@
+{
+  "FD001": {
+    "rmse": 11.16,
+    "mae": 7.95,
+    "nasa": 192.0,
+    "rmse_uncapped": 12.54,
+    "raw_output_range": [
+      0.045,
+      0.997
+    ]
+  },
+  "FD002": {
+    "rmse": 54.54,
+    "mae": 44.91,
+    "nasa": 133839.0,
+    "rmse_uncapped": 66.55,
+    "raw_output_range": [
+      -0.089,
+      0.957
+    ]
+  },
+  "FD003": {
+    "rmse": 45.49,
+    "mae": 28.83,
+    "nasa": 476708.0,
+    "rmse_uncapped": 45.82,
+    "raw_output_range": [
+      0.103,
+      0.999
+    ]
+  },
+  "published": {
+    "FD001_rmse": 11.16,
+    "FD001_score": 192
+  },
+  "reproduced": true,
+  "defect": "model card says the output is remaining cycles; raw output is RUL/125 (range 0-1), multiplied by 125 here",
+  "note": "FD002 and FD003 scored with the FD001 head, unchanged, as for our own models"
+}

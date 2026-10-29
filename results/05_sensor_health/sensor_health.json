@@ -1,0 +1,19 @@
+{
+  "limits": {
+    "loo": 48.90733133089331,
+    "robust": 51.52660766852787
+  },
+  "clean_engines": 86,
+  "false_alarm_rate_clean_test_engines": {
+    "loo": 0.023255813953488372,
+    "robust": 0.023255813953488372
+  },
+  "trials_per_cell": 258,
+  "fit": "all 100 FD001 train engines",
+  "calibration": "5-fold cross-fit on train engines, limit = 95% quantile of held-out engines' max CUSUM",
+  "heldout_false_alarm_rate": {
+    "loo": 0.05,
+    "robust": 0.05
+  },
+  "note": "detected = any alarm after onset; all_faulty_flagged = every faulty sensor named; precision = share of named sensors that are faulty; top_m_correct = the m sensors with the largest CUSUM at the end are exactly the faulty ones."
+}

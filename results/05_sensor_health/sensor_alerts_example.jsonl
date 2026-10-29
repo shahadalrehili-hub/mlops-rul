@@ -1,0 +1,4 @@
+{"engine": 3, "sensor": "s4 (T50)", "first_alarm_flight": 96, "type": "sensor fault suspected", "action": "recalibrate or replace sensor; do not retrain the model"}
+{"engine": 3, "sensor": "s11 (Ps30)", "first_alarm_flight": 88, "type": "sensor fault suspected", "action": "recalibrate or replace sensor; do not retrain the model"}
+{"engine": 5, "sensor": "s4 (T50)", "first_alarm_flight": 92, "type": "sensor fault suspected", "action": "recalibrate or replace sensor; do not retrain the model"}
+{"engine": 5, "sensor": "s11 (Ps30)", "first_alarm_flight": 85, "type": "sensor fault suspected", "action": "recalibrate or replace sensor; do not retrain the model"}

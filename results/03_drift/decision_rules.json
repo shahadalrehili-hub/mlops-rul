@@ -1,0 +1,15 @@
+{
+  "K": 3,
+  "H": 20,
+  "R": 3,
+  "chosen_on": "development seeds 10-12",
+  "tested_on": "seeds 0-4",
+  "expected": {
+    "none": "nothing",
+    "conditions": "RETRAIN",
+    "fault_mode": "RETRAIN",
+    "sensor_drift": "RECALIBRATE",
+    "sensor_stuck": "RECALIBRATE",
+    "sensor_spikes": "RECALIBRATE"
+  }
+}
