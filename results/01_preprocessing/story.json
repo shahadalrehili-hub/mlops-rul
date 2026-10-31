@@ -121,6 +121,7 @@
     ],
     "features": 84,
     "training_windows": 17731,
+    "windows_shape": "17731 x 30 x 14",
     "matrix": "17731 x 84"
   }
 }

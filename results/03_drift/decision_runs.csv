@@ -14,6 +14,11 @@ fault_mode,1,RETRAIN,True,True,False,59.0,0,,,19,160,0.11875,73.0,False
 fault_mode,2,RETRAIN,True,True,False,72.0,0,,,19,160,0.11875,88.0,False
 fault_mode,3,RETRAIN,True,True,False,29.0,0,,,19,160,0.11875,58.0,False
 fault_mode,4,RETRAIN,True,True,False,56.0,0,,,19,160,0.11875,67.0,False
+conditions_fault,0,RETRAIN,True,True,False,8.0,0,,,0,160,0.0,30.0,True
+conditions_fault,1,RETRAIN,True,True,False,12.0,0,,,0,160,0.0,32.0,True
+conditions_fault,2,RETRAIN,True,True,False,8.0,0,,,0,160,0.0,34.0,True
+conditions_fault,3,RETRAIN,True,True,False,22.0,0,,,0,160,0.0,45.0,True
+conditions_fault,4,RETRAIN,True,True,False,8.0,0,,,0,160,0.0,32.0,True
 sensor_drift,0,RECALIBRATE,True,False,False,,100,0.89,56.0,0,60,0.0,48.0,True
 sensor_drift,1,RECALIBRATE,True,False,False,,100,0.89,56.0,0,60,0.0,58.0,True
 sensor_drift,2,RECALIBRATE,True,False,False,,100,0.89,56.0,0,60,0.0,58.0,True

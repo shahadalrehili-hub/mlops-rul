@@ -1,6 +1,6 @@
 {"scenario": "conditions", "step": 247, "action": "RETRAIN", "reason": "3 engines with more than 3 sensors changed"}
 {"scenario": "conditions", "step": 274, "action": "INVESTIGATE", "reason": "fleet data changed (PSI on twin residuals)"}
-{"scenario": "conditions", "step": 467, "action": "harm_confirmed", "reason": "DDM on engine errors (labels at failure)"}
+{"scenario": "conditions", "step": 524, "action": "harm_confirmed", "reason": "DDM on engine errors (labels at failure)"}
 {"scenario": "fault_mode", "step": 269, "action": "RETRAIN", "reason": "3 engines with more than 3 sensors changed"}
 {"scenario": "fault_mode", "step": 289, "action": "INVESTIGATE", "reason": "fleet data changed (PSI on twin residuals)"}
 {"scenario": "fault_mode", "step": 297, "action": "RECALIBRATE", "engine": 69, "joined": 271, "after": true, "fault": "", "sensors": ["s7 (P30)", "s12 (phi)", "s20 (W31)"]}
@@ -22,6 +22,9 @@
 {"scenario": "fault_mode", "step": 833, "action": "RECALIBRATE", "engine": 139, "joined": 810, "after": true, "fault": "", "sensors": ["s7 (P30)", "s12 (phi)"]}
 {"scenario": "fault_mode", "step": 858, "action": "RECALIBRATE", "engine": 136, "joined": 782, "after": true, "fault": "", "sensors": ["s7 (P30)", "s12 (phi)", "s15 (BPR)"]}
 {"scenario": "fault_mode", "step": 1035, "action": "RECALIBRATE", "engine": 160, "joined": 1003, "after": true, "fault": "", "sensors": ["s7 (P30)", "s12 (phi)", "s20 (W31)"]}
+{"scenario": "conditions_fault", "step": 242, "action": "RETRAIN", "reason": "3 engines with more than 3 sensors changed"}
+{"scenario": "conditions_fault", "step": 264, "action": "INVESTIGATE", "reason": "fleet data changed (PSI on twin residuals)"}
+{"scenario": "conditions_fault", "step": 498, "action": "harm_confirmed", "reason": "DDM on engine errors (labels at failure)"}
 {"scenario": "sensor_drift", "step": 289, "action": "INVESTIGATE", "reason": "fleet data changed (PSI on twin residuals)"}
 {"scenario": "sensor_drift", "step": 299, "action": "RECALIBRATE", "engine": 61, "joined": 241, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 306, "action": "RECALIBRATE", "engine": 62, "joined": 246, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
@@ -64,7 +67,6 @@
 {"scenario": "sensor_drift", "step": 552, "action": "RECALIBRATE", "engine": 106, "joined": 490, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 557, "action": "RECALIBRATE", "engine": 107, "joined": 498, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 571, "action": "RECALIBRATE", "engine": 108, "joined": 516, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
-{"scenario": "sensor_drift", "step": 574, "action": "harm_confirmed", "reason": "DDM on engine errors (labels at failure)"}
 {"scenario": "sensor_drift", "step": 578, "action": "RECALIBRATE", "engine": 109, "joined": 522, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 580, "action": "RECALIBRATE", "engine": 111, "joined": 528, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 583, "action": "RECALIBRATE", "engine": 110, "joined": 523, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
@@ -106,6 +108,7 @@
 {"scenario": "sensor_drift", "step": 850, "action": "RECALIBRATE", "engine": 151, "joined": 792, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 854, "action": "RECALIBRATE", "engine": 153, "joined": 800, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 855, "action": "RECALIBRATE", "engine": 152, "joined": 796, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
+{"scenario": "sensor_drift", "step": 857, "action": "harm_confirmed", "reason": "DDM on engine errors (labels at failure)"}
 {"scenario": "sensor_drift", "step": 859, "action": "RECALIBRATE", "engine": 155, "joined": 804, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 861, "action": "RECALIBRATE", "engine": 154, "joined": 803, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}
 {"scenario": "sensor_drift", "step": 871, "action": "RECALIBRATE", "engine": 156, "joined": 813, "after": true, "fault": "sensor_drift", "sensors": ["s4 (T50)"]}

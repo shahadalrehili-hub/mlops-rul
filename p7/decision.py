@@ -18,7 +18,7 @@ Actions
   RECALIBRATE   engine + sensor names; do not retrain the model
   RETRAIN       fleet behaviour changed -> trigger the retraining pipeline (colleague's part)
   harm_confirmed  attached when DDM per engine has alarmed (labels arrived)
-Expected (the test): none -> nothing; conditions, fault_mode -> RETRAIN; sensor_* -> RECALIBRATE,
+Expected (the test): none -> nothing; conditions, fault_mode, conditions_fault -> RETRAIN; sensor_* -> RECALIBRATE,
 no RETRAIN.
 """
 import json
@@ -27,7 +27,7 @@ import pandas as pd
 from . import config as C, sensor_health as SH
 
 K, H, R = 3, 20, 3
-EXPECTED = {"none": "nothing", "conditions": "RETRAIN", "fault_mode": "RETRAIN",
+EXPECTED = {"none": "nothing", "conditions": "RETRAIN", "fault_mode": "RETRAIN", "conditions_fault": "RETRAIN",
             "sensor_drift": "RECALIBRATE", "sensor_stuck": "RECALIBRATE", "sensor_spikes": "RECALIBRATE"}
 
 

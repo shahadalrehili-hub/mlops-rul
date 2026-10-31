@@ -8,9 +8,6 @@ for information and is not used to choose.
 import json
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from . import config as C, data as D, models as M
 
 ALPHAS = [1.0, 0.5, 0.3, 0.2, 0.1]
@@ -21,9 +18,9 @@ def run(data_dir, out, seeds=3):
     train, test, rul = D.load(data_dir, "FD001"); train, test = D.add_rul(train, test, rul)
     rows = []
     for a in ALPHAS:
-        pipe = D.Pipeline(train, alpha=a)
-        X, y, g = D.training_set(pipe, train); Xt, yt, _ = D.last_windows(pipe, test)
         for seed in range(seeds):
+            pipe = M.leak_free_pipeline(train, seed, a)          # fitted on this seed's training engines only
+            X, y, g = D.training_set(pipe, train); Xt, yt, _ = D.last_windows(pipe, test)
             m = M.train_one(M.LGBM, X, y, g, seed)
             met, _ = M.evaluate(m, Xt, yt)
             rows.append(dict(alpha=a, seed=seed, val_rmse=m.val_rmse, val_rmse_all_flights=m.val_rmse_all,
@@ -40,11 +37,4 @@ def run(data_dir, out, seeds=3):
                seed_sd_val=round(float(s.val_sd.mean()), 2),
                note="alpha=1.0 is no smoothing. Chosen on validation RMSE; test shown for information only.")
     (out / "ema_alpha.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
-    c = C.COLORS; x = np.arange(len(s)); lab = ["none (1.0)" if a == 1.0 else str(a) for a in s.alpha]
-    fig, ax = plt.subplots(figsize=(8, 3.8))
-    ax.errorbar(x - .08, s.val_mean, s.val_sd, fmt="o-", color=c["navy"], capsize=4, label="test-like validation RMSE (used to choose)")
-    ax.errorbar(x + .08, s.test_mean, s.test_sd, fmt="s--", color=c["orange"], capsize=4, label="FD001 test RMSE (information)")
-    ax.set_xticks(x, lab); ax.set_xlabel("EMA smoothing factor alpha (smaller = smoother)"); ax.set_ylabel("RMSE (flights)")
-    ax.set_title("LightGBM: effect of the smoothing factor (mean ± sd over 3 seeds)"); ax.legend(frameon=False, fontsize=9)
-    fig.tight_layout(); fig.savefig(out / "ema_alpha.png", dpi=160); plt.close(fig)
     return s, res

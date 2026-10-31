@@ -1,6 +1,6 @@
 {
   "deployed_model": "LightGBM",
-  "ddm_threshold_source": "validation engines",
+  "ddm_threshold_source": "held-out engines",
   "seeds": 5,
   "calibration_seeds": [
     100,
@@ -12,14 +12,14 @@
   "fleet_size": 20,
   "engines_before": 60,
   "engines_after": 100,
-  "ddm_error_threshold_flights": 11.246092953328768,
+  "ddm_error_threshold_flights": 12.183836728044426,
   "calibrated": {
-    "ddm_eng": 3.0,
+    "ddm_eng": 4.0,
     "ddm_eng_zero_alarms_reached": true,
     "adw_eng": 0.002,
     "adw_eng_zero_alarms_reached": true,
-    "ddm_imm": 8.0,
-    "ddm_imm_zero_alarms_reached": true,
+    "ddm_imm": 10.0,
+    "ddm_imm_zero_alarms_reached": false,
     "ddm_del": 10.0,
     "ddm_del_zero_alarms_reached": false,
     "adw_imm": 1e-12,
@@ -27,7 +27,7 @@
     "adw_del": 1e-12,
     "adw_del_zero_alarms_reached": false,
     "psi": 3.871978588231211,
-    "thr_eng": 12.918835494237857,
+    "thr_eng": 12.801691887888785,
     "psi_res": 0.16668758051581373
   },
   "library_default": {
@@ -38,7 +38,7 @@
     "psi": 0.25,
     "ddm_eng": 3.0,
     "adw_eng": 0.002,
-    "thr_eng": 12.918835494237857,
+    "thr_eng": 12.801691887888785,
     "psi_res": 0.25
   },
   "psi": {

@@ -30,17 +30,20 @@ def main():
     if a.quick:
         a.model_seeds, a.drift_seeds = 1, 1
     out = Path(a.out); out.mkdir(exist_ok=True); t = time.time()
-    for fd in ("FD001", "FD002", "FD003"):
+    for fd in ("FD001", "FD002", "FD003", "FD004"):
         for n in ("train", "test", "RUL"):
             if not (Path(a.data) / f"{n}_{fd}.txt").exists():
                 raise SystemExit(f"missing {n}_{fd}.txt in {a.data}")
 
     print("1/5 preprocessing story"); s = story.run(a.data, out / "01_preprocessing")
-    print("2/5 models"); model, mpipe, chosen, msum = modeling.run(a.data, out / "02_models", a.model_seeds)
+    print("2/5 models"); model, mpipe, chosen, msum, phase, dep = modeling.run(a.data, out / "02_models", a.model_seeds)
     print("  smoothing sensitivity (base model)"); asum, ares = ablation.run(a.data, out / "02_models", a.model_seeds)
     train, test, rul = D.load(a.data, "FD001"); train, test = D.add_rul(train, test, rul)
-    X, y, g = D.training_set(mpipe, train)
-    vae = np.abs(model.predict(X[model.val_idx]) - y[model.val_idx])
+    if dep["cv"] is not None:      # deployed LightGBM: |error| of the held-out engines in the cross-validation rounds
+        vae = dep["oof_abs_err"]
+    else:                          # LSTM: its validation engines
+        X, y, g = D.training_set(mpipe, train)
+        vae = np.abs(model.predict(X[model.val_idx]) - y[model.val_idx])
     model = M.OnPipeline(model, mpipe, chosen)           # the model keeps its own smoothing (MODEL_EMA_ALPHA)
     pipe = D.Pipeline(train)                             # the monitors' view (EMA_ALPHA)
     fela_acc = None
@@ -66,14 +69,14 @@ def main():
     print(f"4/5 fleet stream, drift detection and decisions (deployed model: {deployed})")
     dsum, pcal, decs = drift.run(a.data, out / "03_drift", model, pipe, vae, sm, a.drift_seeds, twin, res_ref, decider)
     print("5/5 attribution pilot"); att = attribution.run(a.data, out / "04_attribution", pipe)
-    summary(out, s, msum, chosen, dsum, pcal, att, a, time.time() - t, (shs, shr, shp), fela_acc, deployed, decs, (asum, ares))
+    summary(out, s, msum, chosen, dsum, pcal, att, a, time.time() - t, (shs, shr, shp), fela_acc, deployed, decs, (asum, ares), phase, dep)
     print(f"done in {(time.time() - t) / 60:.1f} min -> {out / 'SUMMARY.md'}")
 
 
-SC = ["conditions", "fault_mode", "sensor_drift", "sensor_stuck", "sensor_spikes"]
+SC = ["conditions", "fault_mode", "conditions_fault", "sensor_drift", "sensor_stuck", "sensor_spikes"]
 
 
-def summary(out, s, msum, chosen, dsum, pcal, att, a, secs, sh=None, fela_acc=None, deployed=None, decs=None, abl=None):
+def summary(out, s, msum, chosen, dsum, pcal, att, a, secs, sh=None, fela_acc=None, deployed=None, decs=None, abl=None, phase=None, dep=None):
     f = lambda v, d=2: "n/a" if v is None or (isinstance(v, float) and np.isnan(v)) else f"{v:.{d}f}"
     L = ["# Project 7 - results summary", "",
          f"Seeds: models {a.model_seeds}, drift {a.drift_seeds}. Run time {secs / 60:.1f} min.", "",
@@ -87,15 +90,37 @@ def summary(out, s, msum, chosen, dsum, pcal, att, a, secs, sh=None, fela_acc=No
          f"({s['step5_smooth']['reduction']:.0%} less) with alpha {s['step5_smooth']['alpha']} (monitors); "
          f"{s['step5_smooth']['noise_after_model_alpha']} ({s['step5_smooth']['reduction_model_alpha']:.0%} less) with alpha "
          f"{s['step5_smooth']['model_alpha']} (base model)",
-         f"- Model input: {s['step6_windows']['matrix']} (windows x features)", "",
+         f"- Model input: LightGBM {s['step6_windows']['matrix']} (windows x features); "
+         f"LSTM {s['step6_windows']['windows_shape']} (windows x flights x sensors)", "",
          "## 2. Base model (FD001 train, split by engine)", "",
-         "| Model | Val RMSE | FD001 test RMSE | FD001 MAE | NASA score | FD003 test RMSE | FD002 test RMSE | Train s |",
-         "|---|---|---|---|---|---|---|---|"]
+         "| Model | Val RMSE | FD001 test RMSE | FD001 MAE | NASA score | FD003 test RMSE | FD002 test RMSE | FD004 test RMSE | Train s |",
+         "|---|---|---|---|---|---|---|---|---|"]
     for m, r in msum.iterrows():
         L.append(f"| {m} | {f(r.val_rmse_mean)} | {f(r.FD001_rmse_mean)} ± {f(r.FD001_rmse_std)} | {f(r.FD001_mae_mean)} | "
-                 f"{f(r.FD001_nasa_mean, 0)} | {f(r.FD003_rmse_mean)} | {f(r.FD002_rmse_mean)} | {f(r.train_seconds_mean, 1)} |")
+                 f"{f(r.FD001_nasa_mean, 0)} | {f(r.FD003_rmse_mean)} | {f(r.FD002_rmse_mean)} | {f(r.FD004_rmse_mean)} | {f(r.train_seconds_mean, 1)} |")
     L += ["", f"Chosen among our models: **{chosen}** (lowest mean test-like validation RMSE: validation engines cut at "
           f"random flights and scored at the cut; test set not used to choose).", ""]
+    if dep is not None and dep["cv"] is not None:
+        cv, tst = dep["cv"], dep["test"]
+        L += ["### Deployed model (the retraining recipe)", "",
+              f"1. {cv['folds']}-fold cross-validation by engine (preprocessing fitted on the training folds only): "
+              f"held-out RMSE **{cv['cv_rmse_mean']:.2f} ± {cv['cv_rmse_sd']:.2f}** (per fold: {', '.join(f'{x:.2f}' for x in cv['cv_rmse_per_fold'])}). "
+              "This is the number a deployment gate compares.",
+              f"2. One LightGBM on **{cv['trained_on']}** with {cv['n_trees']} trees (mean of the folds' early-stopping points).", "",
+              "| Test set | RMSE | MAE | NASA score |", "|---|---|---|---|"]
+        for fd in ("FD001", "FD003", "FD002", "FD004"):
+            L.append(f"| {fd} | {f(tst[fd]['rmse'])} | {f(tst[fd]['mae'])} | {f(tst[fd]['nasa'], 0)} |")
+        L += ["", "| True remaining flights | Engines | RMSE | MAE | Bias |", "|---|---|---|---|---|"]
+        for e in dep["phase"]:
+            L.append(f"| {e['phase']} | {e['engines']} | {f(e['rmse'])} | {f(e['mae'])} | {f(e['bias'])} |")
+        L += [""]
+    if phase is not None:
+        L += ["### FD001 test error by phase of engine life (true remaining flights at the scored flight; mean over seeds)", "",
+              "Bias > 0: the model says more life is left than there is (late, the riskier side).", "",
+              "| Model | True remaining flights | Engines | RMSE | MAE | Bias |", "|---|---|---|---|---|---|"]
+        for _, r in phase.iterrows():
+            L.append(f"| {r.model} | {r.phase} | {r.engines} | {f(r.rmse)} | {f(r.mae)} | {f(r.bias)} |")
+        L += [""]
     if abl is not None:
         asum, ares = abl
         L += ["### Smoothing factor for the base model (LightGBM; chosen on validation, test for information)", "",
@@ -108,7 +133,7 @@ def summary(out, s, msum, chosen, dsum, pcal, att, a, secs, sh=None, fela_acc=No
     if fela_acc:
         L += ["### Pre-trained model FELA-PdM (Lowdown Labs, Hugging Face): acceptance test", "",
               "| Subset | Test RMSE | MAE | NASA score | Published |", "|---|---|---|---|---|"]
-        for fd in ("FD001", "FD003", "FD002"):
+        for fd in ("FD001", "FD003", "FD002", "FD004"):
             r = fela_acc[fd]; pub = "RMSE 11.16, score 192" if fd == "FD001" else "(FD001 head, unchanged)"
             L.append(f"| {fd} | {r['rmse']} | {r['mae']} | {r['nasa']:.0f} | {pub} |")
         L += ["", f"Reproduced: **{fela_acc['reproduced']}**. Defect found: {fela_acc['defect']}.", ""]

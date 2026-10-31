@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from numpy.lib.stride_tricks import sliding_window_view
 from . import config as C
 
@@ -39,11 +41,16 @@ def add_rul(train, test, rul_last, cap=C.RUL_CAP):
 
 
 def fit_conditions(train):
-    """One condition for FD001/FD003, k-means with k=6 on the 3 settings for FD002/FD004."""
+    """Find the flight conditions from the 3 settings (altitude, Mach, throttle).
+    n = number of distinct settings after rounding: 1 for FD001/FD003 (no k-means), 6 for FD002/FD004.
+    The settings are standardized first, so altitude (range 42) and throttle (range 40) do not drown
+    Mach (range 0.84) in the distance. On C-MAPSS this gives the same groups as without scaling
+    (adjusted Rand index 1.0), but it stays correct for conditions that differ in Mach only.
+    k = n, counted from the data, so a new condition in the retraining data gets its own group."""
     n = len(train[C.SETTINGS].round(0).drop_duplicates())
     if n <= 1:
         return None
-    return KMeans(n_clusters=6, n_init=10, random_state=0).fit(train[C.SETTINGS].to_numpy())
+    return make_pipeline(StandardScaler(), KMeans(n_clusters=n, n_init=10, random_state=0)).fit(train[C.SETTINGS].to_numpy())
 
 
 def conditions(df, km):
@@ -53,7 +60,7 @@ def conditions(df, km):
 def select_sensors(train, cond, tol=1e-3):
     """Keep a sensor only if it varies within every condition (std > tol and > 2 distinct values)."""
     g = train.assign(cond=cond).groupby("cond")[C.SENSORS]
-    std, nun = g.std().max(), g.nunique().max()
+    std, nun = g.std().min(), g.nunique().min()
     return [s for s in C.SENSORS if std[s] > tol and nun[s] > 2]
 
 

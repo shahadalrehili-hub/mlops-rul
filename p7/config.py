@@ -25,5 +25,5 @@ PSI_WINDOW = 1000    # most recent rows compared with the reference
 PSI_EVERY = 100      # rows between checks
 PSI_THRESHOLD = 0.25 # "major shift" level commonly used for PSI
 
-COLORS = {"navy": "#14213D", "orange": "#C8641E", "blue": "#2B5C8F", "grey": "#8A8F98",
-          "red": "#B0322E", "green": "#2E7D4F", "purple": "#6B4FA0"}
+COLORS = {"navy": "#14213D", "orange": "#1E7151", "blue": "#8E6BB0", "grey": "#8A8F98",
+          "red": "#7A1F3D", "green": "#2E7D4F", "purple": "#6B4FA0"}
