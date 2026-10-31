@@ -1,0 +1,58 @@
+"""Check the model labelled 'production' in MLflow: it loads, and its predictions are sane.
+
+    python -m mlops.check_production                 # MLflow at http://localhost:5001
+
+Jenkins runs this on every build, so a missing or broken production model fails the pipeline.
+On success it writes a tag on that model version in MLflow, so the check is visible there too.
+"""
+import argparse
+import os
+from pathlib import Path
+
+import mlflow
+import numpy as np
+from mlflow import MlflowClient
+
+from mlops.messages import messages_to_frame
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_NAME = "rul-lightgbm"
+ALIAS = "production"
+MAX_RUL = 130  # the model is trained on remaining life capped at 125 flights; small margin
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tracking-uri", default=os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5001"))
+    ap.add_argument("--sample", default=str(ROOT / "results" / "03_drift" / "stream_messages_sample.jsonl"))
+    a = ap.parse_args()
+
+    mlflow.set_tracking_uri(a.tracking_uri)
+    client = MlflowClient()
+    v = client.get_model_version_by_alias(MODEL_NAME, ALIAS)
+    print(f"'{ALIAS}' is {MODEL_NAME} version {v.version} (run {v.run_id})")
+
+    model = mlflow.pyfunc.load_model(f"models:/{MODEL_NAME}@{ALIAS}")
+    df = messages_to_frame(Path(a.sample).read_text().splitlines())
+    p = np.asarray(model.predict(df), dtype=float)
+
+    checks = {
+        "one prediction per message": len(p) == len(df),
+        "no missing values": bool(np.isfinite(p).all()),
+        f"every prediction between 0 and {MAX_RUL} flights": bool(((p >= 0) & (p <= MAX_RUL)).all()),
+    }
+    for name, ok in checks.items():
+        print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+    print(f"  {len(p)} messages, {df.unit.nunique()} engines, predictions {p.min():.1f} to {p.max():.1f} flights")
+
+    if not all(checks.values()):
+        raise SystemExit(f"Production model version {v.version} failed the check.")
+
+    build = os.environ.get("BUILD_NUMBER")
+    client.set_model_version_tag(MODEL_NAME, v.version, "last_check",
+                                 f"passed, Jenkins build #{build}" if build else "passed, run by hand")
+    print(f"Production model version {v.version} passed.")
+
+
+if __name__ == "__main__":
+    main()
