@@ -2,8 +2,9 @@ pipeline {
     agent any
 
     environment {
-        PYTHON   = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
-        DATA_DIR = "${env.HOME}/mlops-data/raw"
+        PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
+        DATA_DIR            = "${env.HOME}/mlops-data/raw"
+        MLFLOW_TRACKING_URI = 'http://localhost:5001'
     }
 
     triggers {
@@ -27,6 +28,15 @@ pipeline {
                 sh '''
                     . .venv/bin/activate
                     python examples/handoff_demo.py --data "$DATA_DIR" --results results
+                '''
+            }
+        }
+
+        stage('Check production model in MLflow') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m mlops.check_production
                 '''
             }
         }
