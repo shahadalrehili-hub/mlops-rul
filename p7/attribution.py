@@ -118,10 +118,3 @@ def _plot(twin, pipe, h, bad, test, j, res, out):
         ax[1].plot(ee.cycle, rr, color=col, lw=1.8, label=lab)
     ax[1].set_title(f"Test engine {uu}: drifting sensor breaks the twin"); ax[1].set_xlabel("flight"); ax[1].set_ylabel("T50 residual (sd)")
     ax[1].legend(frameon=False, fontsize=9); fig.tight_layout(); fig.savefig(out / "twin_residuals.png", dpi=160); plt.close(fig)
-
-    names = list(res["faults"]); a1 = [res["faults"][n]["auc_sensor_residual"] for n in names]; a0 = [res["faults"][n]["auc_raw_value"] for n in names]
-    fig, ax = plt.subplots(figsize=(9, 3.8)); x = np.arange(len(names)); w = .38
-    ax.bar(x - w / 2, a0, w, color=c["grey"], label="raw T50 value (no twin)"); ax.bar(x + w / 2, a1, w, color=c["orange"], label="T50 twin residual")
-    ax.axhline(0.5, color=c["navy"], ls=":", lw=1); ax.set_xticks(x, names); ax.set_ylim(0, 1.05)
-    ax.set_ylabel("AUC: faulty vs clean engines"); ax.set_title("Telling a faulty sensor from normal wear (preliminary)")
-    ax.legend(frameon=False, fontsize=9); fig.tight_layout(); fig.savefig(out / "fault_vs_wear_auc.png", dpi=160); plt.close(fig)

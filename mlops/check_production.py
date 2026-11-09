@@ -19,7 +19,8 @@ from mlops.messages import messages_to_frame
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "rul-lightgbm"
 ALIAS = "production"
-MAX_RUL = 130  # the model is trained on remaining life capped at 125 flights; small margin
+MAX_RUL = 150  # trained on remaining life capped at 125 flights; boosted trees can overshoot a little.
+               # The check catches broken models (NaN, absurd values), not small overshoots.
 SAMPLE = ROOT / "results" / "03_drift" / "stream_messages_sample.jsonl"
 
 

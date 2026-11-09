@@ -26,14 +26,10 @@ recorded sensor faults.
 import json
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from sklearn.model_selection import GroupKFold
 from . import config as C, data as D
 from .attribution import Twin
 
-plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
 FAULTS = ["drift_3sd", "drift_1sd", "stuck", "spikes"]
 N_FAULTY = [1, 2, 3]
 SEEDS = [0, 1, 2]
@@ -165,7 +161,6 @@ def run(data_dir, out, pipe, seed=0):
                note="detected = any alarm after onset; all_faulty_flagged = every faulty sensor named; precision = share of named sensors that are faulty; top_m_correct = the m sensors with the largest CUSUM at the end are exactly the faulty ones.")
     (out / "sensor_health.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     _alerts(models["robust"], pipe, clean, sens, sd, limits["robust"], out)
-    _plots(summ, per_sensor, out)
     return summ, res, per_sensor, models["robust"]
 
 
@@ -184,26 +179,3 @@ def _alerts(M, pipe, clean, sens, sd, lim, out):
                 if len(hit):
                     f.write(json.dumps(dict(engine=int(u), sensor=f"{s} ({C.SYM[s]})", first_alarm_flight=int(df.cycle.iloc[idx[hit[0]]]),
                                             type="sensor fault suspected", action="recalibrate or replace sensor; do not retrain the model")) + "\n")
-
-
-def _plots(summ, per_sensor, out):
-    c = C.COLORS; col = {"loo": c["grey"], "robust": c["blue"]}
-    lab = {"loo": "leave-one-out twin", "robust": "robust majority model"}
-    fig, ax = plt.subplots(2, len(FAULTS), figsize=(14, 6.2), sharey="row")
-    for i, f in enumerate(FAULTS):
-        for m in ("loo", "robust"):
-            s = summ[(summ.method == m) & (summ.fault == f)]
-            ax[0, i].plot(s.n_faulty, s.detected, "o-", color=col[m], label=lab[m])
-            ax[1, i].plot(s.n_faulty, s.top_m_correct, "o-", color=col[m], label=lab[m])
-        ax[0, i].set_title(f); ax[1, i].set_xlabel("faulty sensors at once"); ax[0, i].set_xticks(N_FAULTY); ax[1, i].set_xticks(N_FAULTY)
-        ax[0, i].set_ylim(0, 1.05); ax[1, i].set_ylim(0, 1.05)
-    ax[0, 0].set_ylabel("engines detected"); ax[1, 0].set_ylabel("faulty sensors named\nexactly (top-m)")
-    ax[0, 0].legend(frameon=False, fontsize=9); fig.suptitle("Sensor-health monitor: detection and naming the faulty sensors", y=1.0)
-    fig.tight_layout(); fig.savefig(out / "sensor_health_comparison.png", dpi=160, bbox_inches="tight"); plt.close(fig)
-
-    p = per_sensor.reset_index().pivot(index="faulty", columns="method", values="named")
-    fig, ax = plt.subplots(figsize=(9, 4.2)); x = np.arange(len(p)); w = .4
-    ax.bar(x - w / 2, p["loo"], w, color=col["loo"], label=lab["loo"]); ax.bar(x + w / 2, p["robust"], w, color=col["robust"], label=lab["robust"])
-    ax.set_xticks(x, p.index, rotation=0); ax.set_ylim(0, 1.05); ax.set_ylabel("named correctly")
-    ax.set_title("One sensor drifting (3 sd): is the right sensor named?"); ax.legend(frameon=False, fontsize=9)
-    fig.tight_layout(); fig.savefig(out / "sensor_health_per_sensor.png", dpi=160); plt.close(fig)

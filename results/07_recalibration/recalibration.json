@@ -1,0 +1,14 @@
+{
+  "virtual_sensor_cost_FD001_test_rmse": {
+    "real_T50": 12.736,
+    "virtual_T50": 12.527
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "method": "virtual sensor from the other sensors, 2-component healthy model; applied from the RECALIBRATE step on"
+}

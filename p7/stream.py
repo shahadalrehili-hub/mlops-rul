@@ -11,6 +11,7 @@ Scenarios (the change starts when the first engine of the second pool joins, at 
   none            FD001 engines, then FD001 engines again in a new order (no change)
   conditions      FD001 engines, then FD002 engines (6 operating conditions)    -> data drift
   fault_mode      FD001 engines, then FD003 engines (fan wear added)            -> concept drift
+  conditions_fault FD001 engines, then FD004 engines (6 conditions AND fan wear) -> both at once (test only)
   sensor_drift    FD001 engines, then FD001 engines whose T50 sensor drifts (bias grows to 3 sd over 100 flights)
   sensor_stuck    ... whose T50 sensor freezes at its first value
   sensor_spikes   ... whose T50 sensor has +6 sd spikes on 5% of flights
@@ -20,7 +21,7 @@ import numpy as np
 import pandas as pd
 from . import config as C, data as D
 
-SCENARIOS = ["none", "conditions", "fault_mode", "sensor_drift", "sensor_stuck", "sensor_spikes"]
+SCENARIOS = ["none", "conditions", "fault_mode", "conditions_fault", "sensor_drift", "sensor_stuck", "sensor_spikes"]
 
 
 def engine_pool(data_dir, fd, tag):
@@ -51,6 +52,8 @@ def build(scenario, pools, seed, sd_fault):
         b = [pools["FD002"][i] for i in rng.permutation(len(pools["FD002"]))][:C.N_AFTER]
     elif scenario == "fault_mode":
         b = [pools["FD003"][i] for i in rng.permutation(len(pools["FD003"]))][:C.N_AFTER]
+    elif scenario == "conditions_fault":
+        b = [pools["FD004"][i] for i in rng.permutation(len(pools["FD004"]))][:C.N_AFTER]
     else:
         b = [pools["FD001"][i] for i in rng.permutation(len(pools["FD001"]))][:C.N_AFTER]
         if scenario.startswith("sensor"):

@@ -25,6 +25,63 @@ def split(groups, seed):
     return next(gss.split(groups, groups, groups))
 
 
+def leak_free_pipeline(train, seed, alpha):
+    """Preprocessing fitted on this seed's TRAINING engines only, so the validation engines play no part in
+    sensor selection or the scaling statistics. The split is the one train_one() will use for this seed
+    (GroupShuffleSplit picks engines from the unique engine ids and the seed only)."""
+    full = train.groupby("unit").cumcount().to_numpy() >= C.WINDOW - 1
+    g = train.unit.to_numpy()[full]
+    _, va = split(g, seed)
+    return D.Pipeline(train[~train.unit.isin(np.unique(g[va]))], alpha=alpha)
+
+
+CV_FOLDS = 5
+
+
+def deploy_lgbm(train, alpha, seed=0, folds=CV_FOLDS):
+    """The recipe the retraining pipeline runs every time (and that produced model v1):
+      1. k-fold cross-validation BY ENGINE: k rounds, each holds out 1/k of the engines; preprocessing is fitted
+         on the other engines only; LightGBM uses early stopping on the held-out engines; the held-out engines
+         are scored test-like (cut at random flights). The mean of the k scores is the number the deployment
+         gate uses: every engine is scored once, so it does not hinge on one random choice of 20 engines.
+      2. final model on ALL engines (preprocessing on all of them), with the mean number of trees from step 1.
+    Returns (final model, its pipeline, cv summary dict, out-of-fold |error| for the DDM threshold)."""
+    units = np.array(sorted(train.unit.unique())); perm = np.random.default_rng(seed).permutation(units)
+    fold_of = {u: i % folds for i, u in enumerate(perm)}
+    scores, trees, oof = [], [], []
+    for k in range(folds):
+        held = [u for u in units if fold_of[u] == k]
+        pipe_k = D.Pipeline(train[~train.unit.isin(held)], alpha=alpha)
+        X, y, g = D.training_set(pipe_k, train)
+        va = np.where(np.isin(g, held))[0]; tr = np.where(~np.isin(g, held))[0]
+        m = LGBM().fit(X[tr], y[tr], X[va], y[va], seed)
+        cut = truncated_points(y, g, va, seed + k)
+        scores.append(rmse(y[cut], m.predict(X[cut]))); trees.append(int(m.m.booster_.best_iteration or m.m.n_estimators))
+        oof.append(np.abs(m.predict(X[va]) - y[va]))
+    n_trees = int(round(np.mean(trees)))
+    pipe = D.Pipeline(train, alpha=alpha)
+    X, y, _ = D.training_set(pipe, train)
+    t0 = time.time(); final = LGBM().fit_fixed(X, y, n_trees, seed); final.train_seconds = time.time() - t0
+    cv = dict(folds=folds, cv_rmse_mean=float(np.mean(scores)), cv_rmse_sd=float(np.std(scores, ddof=1)),
+              cv_rmse_per_fold=[round(float(s), 3) for s in scores], trees_per_fold=trees, n_trees=n_trees,
+              trained_on="all %d training engines" % len(units))
+    return final, pipe, cv, np.concatenate(oof)
+
+
+PHASES = [(">125", 126, np.inf), ("76-125", 76, 125), ("31-75", 31, 75), ("0-30", 0, 30)]
+
+
+def error_by_phase(p, y_true):
+    """Test error split by the engine's TRUE remaining life (uncapped) at the scored flight.
+    Error is against the capped truth, as in evaluate(); bias > 0 means the model says more life is left."""
+    yc = np.minimum(y_true, C.RUL_CAP); out = []
+    for name, lo, hi in PHASES:
+        k = (y_true >= lo) & (y_true <= hi); e = p[k] - yc[k]
+        out.append(dict(phase=name, engines=int(k.sum()), rmse=rmse(yc[k], p[k]) if k.any() else np.nan,
+                        mae=float(np.mean(np.abs(e))) if k.any() else np.nan, bias=float(np.mean(e)) if k.any() else np.nan))
+    return out
+
+
 class LGBM:
     name = "LightGBM"
 
@@ -34,6 +91,15 @@ class LGBM:
                                    colsample_bytree=0.8, random_state=seed, verbose=-1)
         self.m.fit(D.window_features(Xtr), ytr, eval_set=[(D.window_features(Xva), yva)],
                    callbacks=[lgb.early_stopping(50, verbose=False)])
+        self.history = None
+        return self
+
+    def fit_fixed(self, X, y, n_trees, seed):
+        """Fit with a fixed number of trees and no early stopping (used when no engines are held out)."""
+        import lightgbm as lgb
+        self.m = lgb.LGBMRegressor(n_estimators=int(n_trees), learning_rate=0.03, num_leaves=31, subsample=0.8, subsample_freq=1,
+                                   colsample_bytree=0.8, random_state=seed, verbose=-1)
+        self.m.fit(D.window_features(X), y)
         self.history = None
         return self
 

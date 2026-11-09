@@ -155,12 +155,13 @@ def score(alarms, st):
 
 def run(data_dir, out, model, pipe, val_abs_err, ref, seeds=5, twin=None, res_ref=None, decider=None):
     out.mkdir(parents=True, exist_ok=True)
-    pools = {fd: S.engine_pool(data_dir, fd, fd) for fd in ("FD001", "FD002", "FD003")}
+    pools = {fd: S.engine_pool(data_dir, fd, fd) for fd in ("FD001", "FD002", "FD003", "FD004")}
     sd_fault = float(pd.concat([e["rows"] for e in pools["FD001"]])[C.FAULT_SENSOR].std())
     cal = [make_stream("none", s, pools, model, pipe, sd_fault) for s in CAL_SEEDS]
-    # DDM 'large error' threshold: 75th percentile of |error| on validation engines; a pre-trained model
+    # DDM 'large error' threshold: 75th percentile of |error| on held-out engines (validation engines, or the held-out
+    # folds of the deployed model's cross-validation); a pre-trained model
     # has no validation engines of ours, so the drift-free calibration streams are used instead
-    thr_src = "validation engines" if val_abs_err is not None else "drift-free calibration streams"
+    thr_src = "held-out engines" if val_abs_err is not None else "drift-free calibration streams"
     thr = float(np.quantile(val_abs_err if val_abs_err is not None else np.abs(np.concatenate([c["err"] for c in cal])), 0.75))
     p_cal = calibrate(cal, thr, ref, twin, res_ref)
     p_def = dict(ddm_imm=DDM_GRID[0], ddm_del=DDM_GRID[0], adw_imm=ADWIN_GRID[0], adw_del=ADWIN_GRID[0], psi=C.PSI_THRESHOLD,
@@ -221,46 +222,7 @@ def _alerts(demo, path):
 
 
 def _plots(demo, summ, p_cal, out):
-    c = C.COLORS; dc = {"DDM": c["purple"], "ADWIN": c["green"], "PSI": c["orange"], "PSI on residuals": c["blue"]}
-    for sc, d in demo.items():
-        df, err, t0 = d["df"], d["err"], d["t0"]
-        m = pd.Series(np.abs(err)).groupby(df.step.to_numpy()).mean().rolling(10, min_periods=1).mean()
-        res = "psi_res" in d
-        fig, ax = plt.subplots(4 if res else 3, 1, figsize=(11, 8.6 if res else 7), sharex=True,
-                               gridspec_kw={"height_ratios": [2, 1, 1, 1] if res else [2, 1, 1]})
-        ax[0].plot(m.index, m.values, color=c["navy"], lw=1.4, label="|error|, fleet mean per step (10-step avg)")
-        ax[0].set_ylabel("RUL error (flights)"); ax[0].set_title(f"Scenario: {sc} (calibrated detectors, seed 0)")
-        ax[1].plot(d["share_after"].index, d["share_after"].values, color=c["grey"], lw=1.4)
-        ax[1].set_ylabel("fleet share\nafter change")
-        t, v = zip(*d["psi"]); ax[2].plot(t, v, color=dc["PSI"], lw=1.4)
-        ax[2].axhline(p_cal["psi"], color=c["grey"], ls=":", lw=1); ax[2].set_ylabel("max PSI")
-        if res:
-            t, v = zip(*d["psi_res"]); ax[3].plot(t, v, color=dc["PSI on residuals"], lw=1.4)
-            ax[3].axhline(p_cal["psi_res"], color=c["grey"], ls=":", lw=1); ax[3].set_ylabel("max PSI\n(twin residuals)")
-        ax[-1].set_xlabel("fleet time step (one flight per engine in service)")
-        for a in ax:
-            a.axvline(t0, color=c["red"], ls="--", lw=1.4)
-        y = max(m.values) * 1.05
-        for i, ((det, lab), al) in enumerate(d["alarms"].items()):
-            if al:
-                ax[0].scatter(al, np.full(len(al), y * (1 - 0.06 * i)), marker="v", s=30, color=dc[det],
-                              alpha=.45 if lab.startswith("delayed") else .95,
-                              edgecolors="k" if "per engine" in lab else "none", linewidths=.6, label=f"{det} ({lab})")
-        ax[0].legend(frameon=False, fontsize=8, ncol=3, loc="upper left")
-        fig.tight_layout(); fig.savefig(out / f"timeline_{sc}.png", dpi=150); plt.close(fig)
-
-    s = summ[(summ.setting == "calibrated") & (summ.scenario != "none")].copy()
-    s["key"] = s.detector + " (" + s.labels + ")"
-    p = s.pivot(index="scenario", columns="key", values="delay_mean")
-    cmap = {"ADWIN (immediate)": c["green"], "ADWIN (delayed)": "#9CC7AE", "ADWIN (delayed, per engine)": "#5E9C76",
-            "DDM (immediate)": c["purple"], "DDM (delayed)": "#B9A9D6", "DDM (delayed, per engine)": "#8E79BF",
-            "PSI (none needed)": c["orange"], "PSI on residuals (none needed)": c["blue"]}
-    fig, ax = plt.subplots(figsize=(12, 4.6)); p.plot.bar(ax=ax, width=.85, color=[cmap.get(k, c["grey"]) for k in p.columns])
-    ax.set_ylabel("mean detection delay (steps)"); ax.set_xlabel("")
-    ax.set_title("Calibrated detectors: delay after the change (lower is better; no bar = never detected)")
-    plt.xticks(rotation=0); ax.legend(frameon=False, fontsize=8, ncol=3); fig.tight_layout()
-    fig.savefig(out / "detection_delay.png", dpi=160); plt.close(fig)
-
+    c = C.COLORS
     fa = summ[(summ.scenario == "none")].copy(); fa["key"] = fa.detector + " (" + fa.labels + ")"
     q = fa.pivot(index="key", columns="setting", values="alarms_total_mean")
     fig, ax = plt.subplots(figsize=(9, 4.6)); q.plot.barh(ax=ax, color=[c["navy"], c["grey"]]); ax.set_xscale("symlog")

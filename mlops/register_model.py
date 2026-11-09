@@ -8,6 +8,7 @@ The folder holds three files that always travel together:
     model_card.json   how it was trained and how it scored (written by Abeer's p7 code)
 
 Registering does not put the model in service: mlops.promote decides that, after the gate.
+The new version number is also written to <folder>/registered_version for the Jenkins retrain job.
 """
 import argparse
 import json
@@ -58,12 +59,14 @@ def main():
 
     mlflow.set_tracking_uri(a.tracking_uri)
     mlflow.set_experiment(EXPERIMENT)
-    with mlflow.start_run(run_name=f"{folder.name}-{card.get('chosen_model', 'model')}") as run:
+    run_name = f"retrain-FD001+{card['added_data']}" if card.get("added_data") else f"{folder.name}-{card.get('chosen_model', 'model')}"
+    with mlflow.start_run(run_name=run_name) as run:
         mlflow.set_tags({"author": a.author, "source_folder": str(folder)})
         mlflow.log_params({
             "model_type": card.get("chosen_model", "LightGBM"),
             "recipe": card.get("deployed", {}).get("recipe", "n/a")[:250],
             "trained_on": card.get("deployed", {}).get("cv", {}).get("trained_on", card.get("trained_on", "n/a")),
+            "trained_subsets": ",".join(card.get("subsets", ["FD001"])),
             "n_sensors": len(card["sensors"]),
             "sensors": ",".join(card["sensors"]),
             "window": card["window"],
@@ -82,9 +85,11 @@ def main():
     v = info.registered_model_version
     if a.note:
         MlflowClient().update_model_version(MODEL_NAME, v, description=a.note)
+    (folder / "registered_version").write_text(str(v))  # read by the Jenkins retrain job
     print(f"Registered {MODEL_NAME} version {v} (run {run.info.run_id}), no label yet.")
     print(f"  FD001 test RMSE {metrics['FD001_test_rmse']:.2f}")
-    print(f"Next: python -m mlops.promote --candidate {v}")
+    added = f" --new-data {card['added_data']}" if card.get("added_data") else ""
+    print(f"Next: python -m mlops.promote --candidate {v}{added}")
 
 
 if __name__ == "__main__":

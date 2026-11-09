@@ -1,0 +1,58 @@
+// Retraining pipeline: runs when a RETRAIN event arrives (by hand for now: Build with Parameters).
+// Job "retrain" in Jenkins, Script Path: Jenkinsfile.retrain
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'NEW_DATA', choices: ['FD002', 'FD003', 'FD004'],
+               description: 'New data the RETRAIN event refers to (FD002 = new operating conditions, FD003 = new fault mode, FD004 = both)')
+    }
+
+    environment {
+        PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
+        DATA_DIR            = "${env.HOME}/mlops-data/raw"
+        MLFLOW_TRACKING_URI = 'http://localhost:5001'
+    }
+
+    stages {
+        stage('Setup environment') {
+            steps {
+                sh '''
+                    "$PYTHON" -m venv .venv
+                    . .venv/bin/activate
+                    pip install --quiet --upgrade pip
+                    pip install --quiet -r requirements-lock.txt
+                '''
+            }
+        }
+
+        stage('Retrain on FD001 + new data') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    rm -rf build/model
+                    python -m mlops.retrain --data "$DATA_DIR" --add "$NEW_DATA" --out build/model
+                '''
+            }
+        }
+
+        stage('Register new version in MLflow') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m mlops.register_model build/model --author "Jenkins build #$BUILD_NUMBER" \
+                        --note "Retrained on FD001 + $NEW_DATA after a RETRAIN event"
+                '''
+            }
+        }
+
+        stage('Gate and promote') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m mlops.promote --candidate "$(cat build/model/registered_version)" --new-data "$NEW_DATA"
+                '''
+            }
+        }
+    }
+}

@@ -2,15 +2,20 @@
 
     python -m mlops.promote --status                # which version has which label
     python -m mlops.promote --candidate 2           # gate + check, then 'production' -> version 2
+    python -m mlops.promote --candidate 3 --new-data FD002   # after a retrain on new data
     python -m mlops.promote --rollback              # 'production' -> the version labelled 'previous'
 
 Labels (MLflow aliases):
     production   the version in service
     previous     the version that was in service before it: where a rollback goes
 
-Gate: the candidate's FD001 test RMSE may be at most TOLERANCE flights worse than production's.
+Gate (test RMSE, in flights):
+  1. On every subset production was trained on (FD001 at first; FD001+FD002 after a retrain on FD002 ...),
+     the candidate may be at most TOLERANCE worse than production: it must not forget what production knows.
+  2. With --new-data FDxxx (after a retrain): the candidate must also be better than production on that
+     subset's test set by more than TOLERANCE, or the retrain bought nothing.
 TOLERANCE is the seed-to-seed spread Abeer measured for the same recipe (about 0.2-0.5 RMSE), so a
-candidate is only rejected when it is worse by more than training noise.
+difference smaller than that is treated as training noise.
 """
 import argparse
 import os
@@ -33,8 +38,8 @@ def alias_version(client, alias):
         return None
 
 
-def score(client, v):
-    return client.get_run(v.run_id).data.metrics.get(METRIC)
+def score(client, v, metric=METRIC):
+    return client.get_run(v.run_id).data.metrics.get(metric)
 
 
 def status(client):
@@ -44,23 +49,39 @@ def status(client):
         print(f"  version {v.version}: {METRIC} {score(client, v):.2f}   labels: {', '.join(labels) or '-'}")
 
 
-def promote(client, candidate, tolerance):
+def promote(client, candidate, tolerance, new_data=None):
     prod = alias_version(client, "production")
     cand = client.get_model_version(MODEL_NAME, str(candidate))
     if prod and prod.version == cand.version:
         raise SystemExit(f"version {cand.version} is already production")
 
     # 1. gate
-    c = score(client, cand)
     if prod:
-        p = score(client, prod)
-        limit = p + tolerance
-        print(f"Gate on {METRIC}: candidate v{cand.version} {c:.2f} vs production v{prod.version} {p:.2f} "
-              f"(limit {limit:.2f} = production + {tolerance})")
-        if c > limit:
-            client.set_model_version_tag(MODEL_NAME, cand.version, "gate", f"failed: {c:.2f} > {limit:.2f}")
+        known = client.get_run(prod.run_id).data.params.get("trained_subsets", "FD001").split(",")
+        print(f"Gate 1, must not get worse on what production v{prod.version} knows ({'+'.join(known)}):")
+        results = []
+        for fd in known:
+            m = f"{fd}_test_rmse"
+            c, p = score(client, cand, m), score(client, prod, m)
+            if c is None or p is None:
+                raise SystemExit(f"no {m} recorded for v{cand.version} or v{prod.version}")
+            results.append((c <= p + tolerance, f"{fd} {c:.2f} <= {p + tolerance:.2f}"))
+        if new_data:
+            m = f"{new_data}_test_rmse"
+            cn, pn = score(client, cand, m), score(client, prod, m)
+            if cn is None or pn is None:
+                raise SystemExit(f"no {m} recorded for v{cand.version} or v{prod.version}")
+            need = pn - tolerance
+            print(f"Gate 2, {new_data} must clearly improve: candidate {cn:.2f} vs production {pn:.2f} "
+                  f"(must be below {need:.2f})")
+            results.append((cn < need, f"{new_data} {cn:.2f} < {need:.2f}"))
+        for ok, text in results:
+            print(f"  {'PASS' if ok else 'FAIL'}  {text}")
+        verdict = "; ".join(text for _, text in results) + f" (vs production v{prod.version})"
+        if not all(ok for ok, _ in results):
+            client.set_model_version_tag(MODEL_NAME, cand.version, "gate", "failed: " + verdict)
             raise SystemExit(f"GATE FAILED: version {cand.version} stays out of production.")
-        verdict = f"passed: {c:.2f} <= {limit:.2f} (production v{prod.version} {p:.2f})"
+        verdict = "passed: " + verdict
     else:
         verdict = "passed: no production version to compare with"
     print(f"  gate {verdict}")
@@ -99,6 +120,7 @@ def main():
     g.add_argument("--candidate", type=int, help="version number to promote")
     g.add_argument("--rollback", action="store_true")
     g.add_argument("--status", action="store_true")
+    ap.add_argument("--new-data", choices=["FD002", "FD003", "FD004"], help="subset the candidate was retrained on")
     ap.add_argument("--tolerance", type=float, default=TOLERANCE)
     ap.add_argument("--tracking-uri", default=os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5001"))
     a = ap.parse_args()
@@ -106,7 +128,7 @@ def main():
     mlflow.set_tracking_uri(a.tracking_uri)
     client = MlflowClient()
     if a.candidate is not None:
-        promote(client, a.candidate, a.tolerance)
+        promote(client, a.candidate, a.tolerance, a.new_data)
     elif a.rollback:
         rollback(client)
     print("Now:")

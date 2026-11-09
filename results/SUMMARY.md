@@ -1,6 +1,6 @@
 # Project 7 - results summary
 
-Seeds: models 3, drift 5. Run time 13.8 min.
+Seeds: models 3, drift 5. Run time 1.8 min.
 
 **Deployed (monitored) model: LightGBM.**
 
@@ -10,123 +10,155 @@ Seeds: models 3, drift 5. Run time 13.8 min.
 - Target capped at 125: 8,031 rows (38.9%)
 - Sensors: 21 -> 14 (dropped T2, P2, P15, epr, farB, Nf_dmd, PCNfR_dmd)
 - EMA noise on engine 1 T50: 0.592 -> 0.136 (77% less) with alpha 0.3 (monitors); 0.048 (92% less) with alpha 0.1 (base model)
-- Model input: 17731 x 84 (windows x features)
+- Model input: LightGBM 17731 x 84 (windows x features); LSTM 17731 x 30 x 14 (windows x flights x sensors)
 
 ## 2. Base model (FD001 train, split by engine)
 
-| Model | Val RMSE | FD001 test RMSE | FD001 MAE | NASA score | FD003 test RMSE | FD002 test RMSE | Train s |
-|---|---|---|---|---|---|---|---|
-| LSTM | 13.34 | 13.66 ± 0.98 | 10.00 | 347 | 45.93 | 54.21 | 190.9 |
-| LightGBM | 12.26 | 12.97 ± 0.23 | 9.10 | 322 | 20.89 | 44.07 | 2.6 |
+| Model | Val RMSE | FD001 test RMSE | FD001 MAE | NASA score | FD003 test RMSE | FD002 test RMSE | FD004 test RMSE | Train s |
+|---|---|---|---|---|---|---|---|---|
+| LSTM | 13.28 | 13.68 ± 0.64 | 10.03 | 345 | 45.90 | 51.73 | 52.76 | 4.2 |
+| LightGBM | 12.13 | 13.01 ± 0.39 | 9.13 | 323 | 20.73 | 44.70 | 45.63 | 0.3 |
 
 Chosen among our models: **LightGBM** (lowest mean test-like validation RMSE: validation engines cut at random flights and scored at the cut; test set not used to choose).
+
+### Deployed model (the retraining recipe)
+
+1. 5-fold cross-validation by engine (preprocessing fitted on the training folds only): held-out RMSE **11.96 ± 0.73** (per fold: 12.50, 11.34, 12.62, 11.03, 12.31). This is the number a deployment gate compares.
+2. One LightGBM on **all 100 training engines** with 260 trees (mean of the folds' early-stopping points).
+
+| Test set | RMSE | MAE | NASA score |
+|---|---|---|---|
+| FD001 | 13.06 | 9.17 | 322 |
+| FD003 | 20.34 | 15.39 | 1169 |
+| FD002 | 47.02 | 39.69 | 83847 |
+| FD004 | 48.16 | 40.96 | 49820 |
+
+| True remaining flights | Engines | RMSE | MAE | Bias |
+|---|---|---|---|---|
+| >125 | 11 | 11.72 | 8.59 | -8.56 |
+| 76-125 | 46 | 16.45 | 12.63 | 5.12 |
+| 31-75 | 18 | 12.20 | 8.95 | 4.83 |
+| 0-30 | 25 | 4.03 | 3.23 | 1.65 |
+
+### FD001 test error by phase of engine life (true remaining flights at the scored flight; mean over seeds)
+
+Bias > 0: the model says more life is left than there is (late, the riskier side).
+
+| Model | True remaining flights | Engines | RMSE | MAE | Bias |
+|---|---|---|---|---|---|
+| LightGBM | >125 | 11 | 10.79 | 8.48 | -8.43 |
+| LightGBM | 76-125 | 46 | 16.69 | 12.70 | 5.42 |
+| LightGBM | 31-75 | 18 | 11.51 | 8.71 | 5.13 |
+| LightGBM | 0-30 | 25 | 4.05 | 3.17 | 1.67 |
+| LSTM | >125 | 11 | 10.58 | 9.06 | -9.06 |
+| LSTM | 76-125 | 46 | 17.07 | 13.33 | 2.35 |
+| LSTM | 31-75 | 18 | 13.90 | 10.87 | 4.71 |
+| LSTM | 0-30 | 25 | 4.64 | 3.79 | 1.71 |
 
 ### Smoothing factor for the base model (LightGBM; chosen on validation, test for information)
 
 | alpha | Validation RMSE (test-like) | Validation, every flight | FD001 test RMSE |
 |---|---|---|---|
-| none (1.0) | 14.57 ± 1.82 | 13.45 | 12.30 ± 0.15 |
-| 0.5 | 14.53 ± 1.26 | 13.32 | 12.35 ± 0.49 |
-| 0.3 | 14.07 ± 1.85 | 12.74 | 12.40 ± 0.27 |
-| 0.2 | 13.66 ± 1.62 | 12.52 | 13.00 ± 0.47 |
-| 0.1 | 12.26 ± 1.66 | 11.51 | 12.97 ± 0.23 |
+| none (1.0) | 14.58 ± 1.84 | 13.44 | 12.39 ± 0.13 |
+| 0.5 | 14.39 ± 1.32 | 13.21 | 12.36 ± 0.52 |
+| 0.3 | 13.99 ± 1.71 | 12.69 | 12.39 ± 0.54 |
+| 0.2 | 13.73 ± 1.69 | 12.51 | 13.21 ± 0.47 |
+| 0.1 | 12.13 ± 1.68 | 11.45 | 13.01 ± 0.39 |
 
 Best on validation: alpha = 0.1 (used for the base model: 0.1); monitors use alpha = 0.3.
 
-### Pre-trained model FELA-PdM (Lowdown Labs, Hugging Face): acceptance test
-
-| Subset | Test RMSE | MAE | NASA score | Published |
-|---|---|---|---|---|
-| FD001 | 11.16 | 7.95 | 192 | RMSE 11.16, score 192 |
-| FD003 | 45.49 | 28.83 | 476708 | (FD001 head, unchanged) |
-| FD002 | 54.54 | 44.91 | 133839 | (FD001 head, unchanged) |
-
-Reproduced: **True**. Defect found: model card says the output is remaining cycles; raw output is RUL/125 (range 0-1), multiplied by 125 here.
-
 ## 3. Drift detection (calibrated on drift-free streams, seeds 100-104)
 
-Calibrated settings: {"ddm_eng": 3.0, "ddm_eng_zero_alarms_reached": true, "adw_eng": 0.002, "adw_eng_zero_alarms_reached": true, "ddm_imm": 8.0, "ddm_imm_zero_alarms_reached": true, "ddm_del": 10.0, "ddm_del_zero_alarms_reached": false, "adw_imm": 1e-12, "adw_imm_zero_alarms_reached": false, "adw_del": 1e-12, "adw_del_zero_alarms_reached": false, "psi": 3.871978588231211, "thr_eng": 12.918835494237857, "psi_res": 0.16668758051581373}
+Calibrated settings: {"ddm_eng": 4.0, "ddm_eng_zero_alarms_reached": true, "adw_eng": 0.002, "adw_eng_zero_alarms_reached": true, "ddm_imm": 10.0, "ddm_imm_zero_alarms_reached": false, "ddm_del": 10.0, "ddm_del_zero_alarms_reached": false, "adw_imm": 1e-12, "adw_imm_zero_alarms_reached": false, "adw_del": 1e-12, "adw_del_zero_alarms_reached": false, "psi": 3.871978588231211, "thr_eng": 12.801691887888785, "psi_res": 0.16668758051581373}
 
 | Scenario | Detector | Labels | Detected | Mean delay (steps) | Fleet changed at detection | Alarms before change | Model MAE before -> after |
 |---|---|---|---|---|---|---|---|
-| conditions | ADWIN | delayed | 100% | 69 | 0.56 | 2.20 | 10.2 -> 45.6 |
-| conditions | ADWIN | delayed, per engine | 100% | 440 | 1.00 | 0.00 | 10.2 -> 45.6 |
-| conditions | ADWIN | immediate | 100% | 48 | 0.44 | 0.20 | 10.2 -> 45.6 |
-| conditions | DDM | delayed | 80% | 266 | 1.00 | 0.40 | 10.2 -> 45.6 |
-| conditions | DDM | delayed, per engine | 100% | 271 | 1.00 | 0.00 | 10.2 -> 45.6 |
-| conditions | DDM | immediate | 100% | 88 | 0.62 | 0.00 | 10.2 -> 45.6 |
-| conditions | PSI | none needed | 100% | 132 | 0.87 | 0.00 | 10.2 -> 45.6 |
-| conditions | PSI on residuals | none needed | 100% | 36 | 0.36 | 0.00 | 10.2 -> 45.6 |
-| fault_mode | ADWIN | delayed | 100% | 39 | 0.33 | 2.60 | 10.2 -> 10.8 |
-| fault_mode | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 10.8 |
-| fault_mode | ADWIN | immediate | 100% | 372 | 0.99 | 0.20 | 10.2 -> 10.8 |
-| fault_mode | DDM | delayed | 0% | n/a | n/a | 0.80 | 10.2 -> 10.8 |
-| fault_mode | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 10.8 |
-| fault_mode | DDM | immediate | 20% | 673 | 1.00 | 0.00 | 10.2 -> 10.8 |
-| fault_mode | PSI | none needed | 100% | 324 | 1.00 | 0.00 | 10.2 -> 10.8 |
-| fault_mode | PSI on residuals | none needed | 100% | 67 | 0.54 | 0.00 | 10.2 -> 10.8 |
-| none | ADWIN | delayed | 100% | 39 | 0.33 | 2.60 | 10.2 -> 10.4 |
-| none | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 10.4 |
-| none | ADWIN | immediate | 100% | 378 | 0.88 | 0.20 | 10.2 -> 10.4 |
-| none | DDM | delayed | 0% | n/a | n/a | 0.80 | 10.2 -> 10.4 |
-| none | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 10.4 |
-| none | DDM | immediate | 0% | n/a | n/a | 0.00 | 10.2 -> 10.4 |
-| none | PSI | none needed | 0% | n/a | n/a | 0.00 | 10.2 -> 10.4 |
-| none | PSI on residuals | none needed | 0% | n/a | n/a | 0.00 | 10.2 -> 10.4 |
-| sensor_drift | ADWIN | delayed | 100% | 39 | 0.33 | 2.60 | 10.2 -> 14.4 |
-| sensor_drift | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 14.4 |
-| sensor_drift | ADWIN | immediate | 100% | 186 | 0.93 | 0.20 | 10.2 -> 14.4 |
-| sensor_drift | DDM | delayed | 40% | 625 | 1.00 | 0.80 | 10.2 -> 14.4 |
-| sensor_drift | DDM | delayed, per engine | 100% | 427 | 1.00 | 0.00 | 10.2 -> 14.4 |
-| sensor_drift | DDM | immediate | 100% | 212 | 0.98 | 0.00 | 10.2 -> 14.4 |
-| sensor_drift | PSI | none needed | 100% | 729 | 1.00 | 0.00 | 10.2 -> 14.4 |
-| sensor_drift | PSI on residuals | none needed | 100% | 53 | 0.49 | 0.00 | 10.2 -> 14.4 |
-| sensor_spikes | ADWIN | delayed | 100% | 41 | 0.41 | 3.40 | 10.2 -> 11.1 |
-| sensor_spikes | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 11.1 |
-| sensor_spikes | ADWIN | immediate | 100% | 465 | 0.96 | 0.40 | 10.2 -> 11.1 |
-| sensor_spikes | DDM | delayed | 0% | n/a | n/a | 0.80 | 10.2 -> 11.1 |
-| sensor_spikes | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 11.1 |
-| sensor_spikes | DDM | immediate | 0% | n/a | n/a | 0.20 | 10.2 -> 11.1 |
-| sensor_spikes | PSI | none needed | 0% | n/a | n/a | 0.00 | 10.2 -> 11.1 |
-| sensor_spikes | PSI on residuals | none needed | 100% | 105 | 0.74 | 0.00 | 10.2 -> 11.1 |
-| sensor_stuck | ADWIN | delayed | 100% | 39 | 0.33 | 2.60 | 10.2 -> 10.5 |
-| sensor_stuck | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 10.5 |
-| sensor_stuck | ADWIN | immediate | 100% | 410 | 0.88 | 0.20 | 10.2 -> 10.5 |
-| sensor_stuck | DDM | delayed | 0% | n/a | n/a | 0.80 | 10.2 -> 10.5 |
-| sensor_stuck | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.2 -> 10.5 |
-| sensor_stuck | DDM | immediate | 0% | n/a | n/a | 0.00 | 10.2 -> 10.5 |
-| sensor_stuck | PSI | none needed | 100% | 242 | 1.00 | 0.00 | 10.2 -> 10.5 |
-| sensor_stuck | PSI on residuals | none needed | 100% | 62 | 0.50 | 0.00 | 10.2 -> 10.5 |
+| conditions | ADWIN | delayed | 100% | 93 | 0.62 | 2.40 | 10.0 -> 48.6 |
+| conditions | ADWIN | delayed, per engine | 100% | 440 | 1.00 | 0.00 | 10.0 -> 48.6 |
+| conditions | ADWIN | immediate | 100% | 54 | 0.48 | 0.40 | 10.0 -> 48.6 |
+| conditions | DDM | delayed | 80% | 314 | 0.78 | 0.80 | 10.0 -> 48.6 |
+| conditions | DDM | delayed, per engine | 100% | 337 | 1.00 | 0.00 | 10.0 -> 48.6 |
+| conditions | DDM | immediate | 100% | 124 | 0.75 | 0.00 | 10.0 -> 48.6 |
+| conditions | PSI | none needed | 100% | 132 | 0.87 | 0.00 | 10.0 -> 48.6 |
+| conditions | PSI on residuals | none needed | 100% | 36 | 0.36 | 0.00 | 10.0 -> 48.6 |
+| conditions_fault | ADWIN | delayed | 100% | 75 | 0.56 | 2.00 | 10.0 -> 52.0 |
+| conditions_fault | ADWIN | delayed, per engine | 100% | 497 | 1.00 | 0.00 | 10.0 -> 52.0 |
+| conditions_fault | ADWIN | immediate | 100% | 39 | 0.37 | 0.20 | 10.0 -> 52.0 |
+| conditions_fault | DDM | delayed | 100% | 403 | 0.99 | 0.80 | 10.0 -> 52.0 |
+| conditions_fault | DDM | delayed, per engine | 100% | 350 | 1.00 | 0.00 | 10.0 -> 52.0 |
+| conditions_fault | DDM | immediate | 100% | 118 | 0.69 | 0.20 | 10.0 -> 52.0 |
+| conditions_fault | PSI | none needed | 100% | 126 | 0.88 | 0.00 | 10.0 -> 52.0 |
+| conditions_fault | PSI on residuals | none needed | 100% | 35 | 0.39 | 0.00 | 10.0 -> 52.0 |
+| fault_mode | ADWIN | delayed | 100% | 39 | 0.31 | 2.60 | 10.1 -> 10.1 |
+| fault_mode | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 10.1 |
+| fault_mode | ADWIN | immediate | 100% | 314 | 0.97 | 0.20 | 10.1 -> 10.1 |
+| fault_mode | DDM | delayed | 0% | n/a | n/a | 1.00 | 10.1 -> 10.1 |
+| fault_mode | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 10.1 |
+| fault_mode | DDM | immediate | 0% | n/a | n/a | 0.00 | 10.1 -> 10.1 |
+| fault_mode | PSI | none needed | 100% | 324 | 1.00 | 0.00 | 10.1 -> 10.1 |
+| fault_mode | PSI on residuals | none needed | 100% | 67 | 0.54 | 0.00 | 10.1 -> 10.1 |
+| none | ADWIN | delayed | 100% | 39 | 0.31 | 2.60 | 10.1 -> 10.2 |
+| none | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 10.2 |
+| none | ADWIN | immediate | 100% | 378 | 0.88 | 0.20 | 10.1 -> 10.2 |
+| none | DDM | delayed | 0% | n/a | n/a | 1.00 | 10.1 -> 10.2 |
+| none | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 10.2 |
+| none | DDM | immediate | 0% | n/a | n/a | 0.00 | 10.1 -> 10.2 |
+| none | PSI | none needed | 0% | n/a | n/a | 0.00 | 10.1 -> 10.2 |
+| none | PSI on residuals | none needed | 0% | n/a | n/a | 0.00 | 10.1 -> 10.2 |
+| sensor_drift | ADWIN | delayed | 100% | 39 | 0.31 | 2.60 | 10.1 -> 16.2 |
+| sensor_drift | ADWIN | delayed, per engine | 80% | 636 | 1.00 | 0.00 | 10.1 -> 16.2 |
+| sensor_drift | ADWIN | immediate | 100% | 128 | 0.82 | 0.20 | 10.1 -> 16.2 |
+| sensor_drift | DDM | delayed | 20% | 305 | 1.00 | 1.00 | 10.1 -> 16.2 |
+| sensor_drift | DDM | delayed, per engine | 100% | 531 | 1.00 | 0.00 | 10.1 -> 16.2 |
+| sensor_drift | DDM | immediate | 80% | 360 | 0.97 | 0.00 | 10.1 -> 16.2 |
+| sensor_drift | PSI | none needed | 100% | 729 | 1.00 | 0.00 | 10.1 -> 16.2 |
+| sensor_drift | PSI on residuals | none needed | 100% | 53 | 0.49 | 0.00 | 10.1 -> 16.2 |
+| sensor_spikes | ADWIN | delayed | 100% | 42 | 0.38 | 2.20 | 10.1 -> 11.4 |
+| sensor_spikes | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 11.4 |
+| sensor_spikes | ADWIN | immediate | 100% | 465 | 0.96 | 0.40 | 10.1 -> 11.4 |
+| sensor_spikes | DDM | delayed | 0% | n/a | n/a | 0.60 | 10.1 -> 11.4 |
+| sensor_spikes | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 11.4 |
+| sensor_spikes | DDM | immediate | 0% | n/a | n/a | 0.20 | 10.1 -> 11.4 |
+| sensor_spikes | PSI | none needed | 0% | n/a | n/a | 0.00 | 10.1 -> 11.4 |
+| sensor_spikes | PSI on residuals | none needed | 100% | 105 | 0.74 | 0.00 | 10.1 -> 11.4 |
+| sensor_stuck | ADWIN | delayed | 100% | 39 | 0.31 | 2.60 | 10.1 -> 10.3 |
+| sensor_stuck | ADWIN | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 10.3 |
+| sensor_stuck | ADWIN | immediate | 100% | 391 | 0.88 | 0.20 | 10.1 -> 10.3 |
+| sensor_stuck | DDM | delayed | 0% | n/a | n/a | 1.00 | 10.1 -> 10.3 |
+| sensor_stuck | DDM | delayed, per engine | 0% | n/a | n/a | 0.00 | 10.1 -> 10.3 |
+| sensor_stuck | DDM | immediate | 0% | n/a | n/a | 0.00 | 10.1 -> 10.3 |
+| sensor_stuck | PSI | none needed | 100% | 242 | 1.00 | 0.00 | 10.1 -> 10.3 |
+| sensor_stuck | PSI on residuals | none needed | 100% | 62 | 0.50 | 0.00 | 10.1 -> 10.3 |
 
 ### Reducing false alarms: methods compared (calibrated; detected rate / mean delay in steps)
 
-| Method | Labels | False alarms, drift-free (default -> calibrated) | conditions | fault_mode | sensor_drift | sensor_stuck | sensor_spikes |
-|---|---|---|---|---|---|---|---|
-| ADWIN | delayed | 56.6 -> 17.2 | 100% / 69 | 100% / 39 | 100% / 39 | 100% / 39 | 100% / 41 |
-| ADWIN | delayed, per engine | 0.0 -> 0.0 | 100% / 440 | 0% / n/a | 0% / n/a | 0% / n/a | 0% / n/a |
-| ADWIN | immediate | 12.0 -> 2.0 | 100% / 48 | 100% / 372 | 100% / 186 | 100% / 410 | 100% / 465 |
-| DDM | delayed | 17.0 -> 0.8 | 80% / 266 | 0% / n/a | 40% / 625 | 0% / n/a | 0% / n/a |
-| DDM | delayed, per engine | 0.0 -> 0.0 | 100% / 271 | 0% / n/a | 100% / 427 | 0% / n/a | 0% / n/a |
-| DDM | immediate | 4.8 -> 0.0 | 100% / 88 | 20% / 673 | 100% / 212 | 0% / n/a | 0% / n/a |
-| PSI | none needed | 184.6 -> 0.0 | 100% / 132 | 100% / 324 | 100% / 729 | 100% / 242 | 0% / n/a |
-| PSI on residuals | none needed | 0.0 -> 0.0 | 100% / 36 | 100% / 67 | 100% / 53 | 100% / 62 | 100% / 105 |
+| Method | Labels | False alarms, drift-free (default -> calibrated) | conditions | fault_mode | conditions_fault | sensor_drift | sensor_stuck | sensor_spikes |
+|---|---|---|---|---|---|---|---|---|
+| ADWIN | delayed | 54.6 -> 15.0 | 100% / 93 | 100% / 39 | 100% / 75 | 100% / 39 | 100% / 39 | 100% / 42 |
+| ADWIN | delayed, per engine | 0.0 -> 0.0 | 100% / 440 | 0% / n/a | 100% / 497 | 80% / 636 | 0% / n/a | 0% / n/a |
+| ADWIN | immediate | 12.2 -> 2.0 | 100% / 54 | 100% / 314 | 100% / 39 | 100% / 128 | 100% / 391 | 100% / 465 |
+| DDM | delayed | 20.2 -> 1.0 | 80% / 314 | 0% / n/a | 100% / 403 | 20% / 305 | 0% / n/a | 0% / n/a |
+| DDM | delayed, per engine | 0.0 -> 0.0 | 100% / 337 | 0% / n/a | 100% / 350 | 100% / 531 | 0% / n/a | 0% / n/a |
+| DDM | immediate | 4.0 -> 0.0 | 100% / 124 | 0% / n/a | 100% / 118 | 80% / 360 | 0% / n/a | 0% / n/a |
+| PSI | none needed | 184.6 -> 0.0 | 100% / 132 | 100% / 324 | 100% / 126 | 100% / 729 | 100% / 242 | 0% / n/a |
+| PSI on residuals | none needed | 0.0 -> 0.0 | 100% / 36 | 100% / 67 | 100% / 35 | 100% / 53 | 100% / 62 | 100% / 105 |
 
 Drift-free scenario, alarms per stream (all false):
 
-- calibrated: ADWIN (delayed) 17.20
+- calibrated: ADWIN (delayed) 15.00
 - calibrated: ADWIN (delayed, per engine) 0.00
 - calibrated: ADWIN (immediate) 2.00
-- calibrated: DDM (delayed) 0.80
+- calibrated: DDM (delayed) 1.00
 - calibrated: DDM (delayed, per engine) 0.00
 - calibrated: DDM (immediate) 0.00
 - calibrated: PSI (none needed) 0.00
 - calibrated: PSI on residuals (none needed) 0.00
-- library default: ADWIN (delayed) 56.60
+- library default: ADWIN (delayed) 54.60
 - library default: ADWIN (delayed, per engine) 0.00
-- library default: ADWIN (immediate) 12.00
-- library default: DDM (delayed) 17.00
+- library default: ADWIN (immediate) 12.20
+- library default: DDM (delayed) 20.20
 - library default: DDM (delayed, per engine) 0.00
-- library default: DDM (immediate) 4.80
+- library default: DDM (immediate) 4.00
 - library default: PSI (none needed) 184.60
 - library default: PSI on residuals (none needed) 0.00
 
@@ -212,6 +244,7 @@ Rules: K=3 (1..K flagged sensors = sensor problem), H=20 flights hold, R=3 engin
 | none | nothing | 100% | 0% | n/a | n/a | n/a | 0.0% | n/a | 0% |
 | conditions | RETRAIN | 100% | 100% | 10 | n/a | n/a | 0.0% | 36 | 100% |
 | fault_mode | RETRAIN | 100% | 100% | 49 | n/a | n/a | 11.9% | 67 | 0% |
+| conditions_fault | RETRAIN | 100% | 100% | 12 | n/a | n/a | 0.0% | 35 | 100% |
 | sensor_drift | RECALIBRATE | 100% | 0% | n/a | 89% | 56 | 0.0% | 53 | 100% |
 | sensor_stuck | RECALIBRATE | 100% | 0% | n/a | 73% | 49 | 0.0% | 62 | 0% |
 | sensor_spikes | RECALIBRATE | 100% | 0% | n/a | 70% | 66 | 0.0% | 105 | 0% |

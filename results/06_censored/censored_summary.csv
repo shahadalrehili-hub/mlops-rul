@@ -1,0 +1,10 @@
+scenario,mae_before,mae_after,bias_after,censored_detected,censored_delay,censored_false,ddm_eng_detected,ddm_eng_delay,ddm_eng_false,psi_res_detected,psi_res_delay,retrain_issued,retrain_delay,runs
+none,10.33,10.35,-5.08,0.0,,0.0,0.0,,0.0,0.0,,0.0,,5
+conditions,10.27,45.0,-38.03,1.0,127.2,0.0,1.0,244.8,0.0,1.0,38.8,1.0,10.4,5
+fault_mode,10.33,10.75,-2.68,0.6,506.0,0.0,0.0,,0.0,1.0,88.0,1.0,55.0,5
+sensor_drift,10.33,14.42,-12.37,0.2,507.0,0.0,0.8,365.0,0.0,1.0,62.0,0.0,,5
+sensor_stuck,10.33,10.51,-4.24,0.0,,0.0,0.2,182.0,0.0,1.0,81.0,0.0,,5
+sensor_spikes,10.32,11.17,-6.25,0.2,523.0,0.0,0.2,112.0,0.0,1.0,119.0,0.0,,5
+life_same,10.39,11.07,-6.59,0.0,,0.0,0.2,145.0,0.0,0.0,,0.0,,5
+life_longer,10.39,11.31,-10.68,1.0,251.0,0.0,0.4,463.5,0.0,0.0,,0.0,,5
+life_shorter,10.45,16.49,7.2,0.0,,0.0,1.0,247.8,0.0,0.0,,0.0,,5

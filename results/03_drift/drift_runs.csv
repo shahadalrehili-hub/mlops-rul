@@ -1,481 +1,561 @@
 scenario,seed,setting,detector,labels,t0,mae_before,mae_after,alarms_total,false_alarms,detected,delay,fleet_share_changed
-none,0,calibrated,DDM,immediate,241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,calibrated,ADWIN,immediate,241,11.275219203916569,10.351801331291155,2,0,True,302.0,1.0
-none,0,calibrated,DDM,delayed,241,11.275219203916569,10.351801331291155,1,1,False,,
-none,0,calibrated,ADWIN,delayed,241,11.275219203916569,10.351801331291155,19,3,True,7.0,0.1
-none,0,calibrated,PSI,none needed,241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,calibrated,DDM,"delayed, per engine",241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,calibrated,ADWIN,"delayed, per engine",241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,calibrated,PSI on residuals,none needed,241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,library default,DDM,immediate,241,11.275219203916569,10.351801331291155,6,2,True,205.0,1.0
-none,0,library default,ADWIN,immediate,241,11.275219203916569,10.351801331291155,12,3,True,78.0,0.75
-none,0,library default,DDM,delayed,241,11.275219203916569,10.351801331291155,21,5,True,24.0,0.35
-none,0,library default,ADWIN,delayed,241,11.275219203916569,10.351801331291155,58,10,True,7.0,0.1
-none,0,library default,PSI,none needed,241,11.275219203916569,10.351801331291155,179,39,True,3.0,0.05
-none,0,library default,DDM,"delayed, per engine",241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,library default,ADWIN,"delayed, per engine",241,11.275219203916569,10.351801331291155,0,0,False,,
-none,0,library default,PSI on residuals,none needed,241,11.275219203916569,10.351801331291155,0,0,False,,
-none,1,calibrated,DDM,immediate,241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,calibrated,ADWIN,immediate,241,9.434748271986399,10.351801331291156,2,0,True,174.0,0.95
-none,1,calibrated,DDM,delayed,241,9.434748271986399,10.351801331291156,2,2,False,,
-none,1,calibrated,ADWIN,delayed,241,9.434748271986399,10.351801331291156,18,4,True,27.0,0.25
-none,1,calibrated,PSI,none needed,241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,calibrated,DDM,"delayed, per engine",241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,calibrated,ADWIN,"delayed, per engine",241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,calibrated,PSI on residuals,none needed,241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,library default,DDM,immediate,241,9.434748271986399,10.351801331291156,5,2,True,175.0,0.95
-none,1,library default,ADWIN,immediate,241,9.434748271986399,10.351801331291156,14,2,True,110.0,0.85
-none,1,library default,DDM,delayed,241,9.434748271986399,10.351801331291156,13,5,True,13.0,0.2
-none,1,library default,ADWIN,delayed,241,9.434748271986399,10.351801331291156,50,9,True,13.0,0.2
-none,1,library default,PSI,none needed,241,9.434748271986399,10.351801331291156,183,39,True,3.0,0.05
-none,1,library default,DDM,"delayed, per engine",241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,library default,ADWIN,"delayed, per engine",241,9.434748271986399,10.351801331291156,0,0,False,,
-none,1,library default,PSI on residuals,none needed,241,9.434748271986399,10.351801331291156,0,0,False,,
-none,2,calibrated,DDM,immediate,256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,calibrated,ADWIN,immediate,256,10.53439998347994,10.351801331291156,2,0,True,63.0,0.45
-none,2,calibrated,DDM,delayed,256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,calibrated,ADWIN,delayed,256,10.53439998347994,10.351801331291156,16,2,True,7.0,0.05
-none,2,calibrated,PSI,none needed,256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,calibrated,DDM,"delayed, per engine",256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,calibrated,ADWIN,"delayed, per engine",256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,calibrated,PSI on residuals,none needed,256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,library default,DDM,immediate,256,10.53439998347994,10.351801331291156,5,2,True,117.0,0.7
-none,2,library default,ADWIN,immediate,256,10.53439998347994,10.351801331291156,11,2,True,127.0,0.75
-none,2,library default,DDM,delayed,256,10.53439998347994,10.351801331291156,17,3,True,7.0,0.05
-none,2,library default,ADWIN,delayed,256,10.53439998347994,10.351801331291156,60,9,True,7.0,0.05
-none,2,library default,PSI,none needed,256,10.53439998347994,10.351801331291156,188,42,True,3.0,0.05
-none,2,library default,DDM,"delayed, per engine",256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,library default,ADWIN,"delayed, per engine",256,10.53439998347994,10.351801331291156,0,0,False,,
-none,2,library default,PSI on residuals,none needed,256,10.53439998347994,10.351801331291156,0,0,False,,
-none,3,calibrated,DDM,immediate,256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,calibrated,ADWIN,immediate,256,9.264762132716339,10.351801331291156,1,0,True,703.0,1.0
-none,3,calibrated,DDM,delayed,256,9.264762132716339,10.351801331291156,1,1,False,,
-none,3,calibrated,ADWIN,delayed,256,9.264762132716339,10.351801331291156,16,3,True,46.0,0.4
-none,3,calibrated,PSI,none needed,256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,calibrated,DDM,"delayed, per engine",256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,calibrated,ADWIN,"delayed, per engine",256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,calibrated,PSI on residuals,none needed,256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,library default,DDM,immediate,256,9.264762132716339,10.351801331291156,8,1,True,14.0,0.2
-none,3,library default,ADWIN,immediate,256,9.264762132716339,10.351801331291156,11,2,True,95.0,0.5
-none,3,library default,DDM,delayed,256,9.264762132716339,10.351801331291156,19,5,True,46.0,0.4
-none,3,library default,ADWIN,delayed,256,9.264762132716339,10.351801331291156,60,13,True,22.0,0.25
-none,3,library default,PSI,none needed,256,9.264762132716339,10.351801331291156,189,42,True,3.0,0.05
-none,3,library default,DDM,"delayed, per engine",256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,library default,ADWIN,"delayed, per engine",256,9.264762132716339,10.351801331291156,0,0,False,,
-none,3,library default,PSI on residuals,none needed,256,9.264762132716339,10.351801331291156,0,0,False,,
-none,4,calibrated,DDM,immediate,247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,calibrated,ADWIN,immediate,247,10.574729203021386,10.351801331291155,3,1,True,648.0,1.0
-none,4,calibrated,DDM,delayed,247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,calibrated,ADWIN,delayed,247,10.574729203021386,10.351801331291155,17,1,True,107.0,0.85
-none,4,calibrated,PSI,none needed,247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,calibrated,DDM,"delayed, per engine",247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,calibrated,ADWIN,"delayed, per engine",247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,calibrated,PSI on residuals,none needed,247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,library default,DDM,immediate,247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,library default,ADWIN,immediate,247,10.574729203021386,10.351801331291155,12,1,True,8.0,0.1
-none,4,library default,DDM,delayed,247,10.574729203021386,10.351801331291155,15,3,True,259.0,1.0
-none,4,library default,ADWIN,delayed,247,10.574729203021386,10.351801331291155,55,7,True,10.0,0.1
-none,4,library default,PSI,none needed,247,10.574729203021386,10.351801331291155,184,40,True,2.0,0.1
-none,4,library default,DDM,"delayed, per engine",247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,library default,ADWIN,"delayed, per engine",247,10.574729203021386,10.351801331291155,0,0,False,,
-none,4,library default,PSI on residuals,none needed,247,10.574729203021386,10.351801331291155,0,0,False,,
-conditions,0,calibrated,DDM,immediate,240,11.26255331078055,44.77237137009651,1,0,True,59.0,0.65
-conditions,0,calibrated,ADWIN,immediate,240,11.26255331078055,44.77237137009651,3,0,True,47.0,0.55
-conditions,0,calibrated,DDM,delayed,240,11.26255331078055,44.77237137009651,1,0,True,220.0,1.0
-conditions,0,calibrated,ADWIN,delayed,240,11.26255331078055,44.77237137009651,15,2,True,108.0,0.95
-conditions,0,calibrated,PSI,none needed,240,11.26255331078055,44.77237137009651,123,0,True,99.0,0.95
-conditions,0,calibrated,DDM,"delayed, per engine",240,11.26255331078055,44.77237137009651,1,0,True,227.0,1.0
-conditions,0,calibrated,ADWIN,"delayed, per engine",240,11.26255331078055,44.77237137009651,1,0,True,425.0,1.0
-conditions,0,calibrated,PSI on residuals,none needed,240,11.26255331078055,44.77237137009651,136,0,True,34.0,0.45
-conditions,0,library default,DDM,immediate,240,11.26255331078055,44.77237137009651,5,1,True,17.0,0.2
-conditions,0,library default,ADWIN,immediate,240,11.26255331078055,44.77237137009651,13,1,True,15.0,0.15
-conditions,0,library default,DDM,delayed,240,11.26255331078055,44.77237137009651,14,6,True,40.0,0.55
-conditions,0,library default,ADWIN,delayed,240,11.26255331078055,44.77237137009651,60,6,True,13.0,0.15
-conditions,0,library default,PSI,none needed,240,11.26255331078055,44.77237137009651,181,39,True,4.0,0.05
-conditions,0,library default,DDM,"delayed, per engine",240,11.26255331078055,44.77237137009651,1,0,True,227.0,1.0
-conditions,0,library default,ADWIN,"delayed, per engine",240,11.26255331078055,44.77237137009651,1,0,True,425.0,1.0
-conditions,0,library default,PSI on residuals,none needed,240,11.26255331078055,44.77237137009651,135,0,True,39.0,0.55
-conditions,1,calibrated,DDM,immediate,293,9.499047985454146,44.837819028831525,1,0,True,133.0,0.85
-conditions,1,calibrated,ADWIN,immediate,293,9.499047985454146,44.837819028831525,3,0,True,26.0,0.35
-conditions,1,calibrated,DDM,delayed,293,9.499047985454146,44.837819028831525,3,1,True,250.0,1.0
-conditions,1,calibrated,ADWIN,delayed,293,9.499047985454146,44.837819028831525,19,2,True,59.0,0.5
-conditions,1,calibrated,PSI,none needed,293,9.499047985454146,44.837819028831525,116,0,True,136.0,0.85
-conditions,1,calibrated,DDM,"delayed, per engine",293,9.499047985454146,44.837819028831525,1,0,True,250.0,1.0
-conditions,1,calibrated,ADWIN,"delayed, per engine",293,9.499047985454146,44.837819028831525,1,0,True,417.0,1.0
-conditions,1,calibrated,PSI on residuals,none needed,293,9.499047985454146,44.837819028831525,137,0,True,31.0,0.35
-conditions,1,library default,DDM,immediate,293,9.499047985454146,44.837819028831525,7,1,True,11.0,0.2
-conditions,1,library default,ADWIN,immediate,293,9.499047985454146,44.837819028831525,14,2,True,26.0,0.35
-conditions,1,library default,DDM,delayed,293,9.499047985454146,44.837819028831525,17,4,True,2.0,0.1
-conditions,1,library default,ADWIN,delayed,293,9.499047985454146,44.837819028831525,51,11,True,2.0,0.1
-conditions,1,library default,PSI,none needed,293,9.499047985454146,44.837819028831525,192,49,True,1.0,0.1
-conditions,1,library default,DDM,"delayed, per engine",293,9.499047985454146,44.837819028831525,1,0,True,250.0,1.0
-conditions,1,library default,ADWIN,"delayed, per engine",293,9.499047985454146,44.837819028831525,1,0,True,417.0,1.0
-conditions,1,library default,PSI on residuals,none needed,293,9.499047985454146,44.837819028831525,136,0,True,36.0,0.4
-conditions,2,calibrated,DDM,immediate,259,10.20217774260733,46.049977790250075,1,0,True,104.0,0.6
-conditions,2,calibrated,ADWIN,immediate,259,10.20217774260733,46.049977790250075,3,0,True,60.0,0.45
-conditions,2,calibrated,DDM,delayed,259,10.20217774260733,46.049977790250075,1,1,False,,
-conditions,2,calibrated,ADWIN,delayed,259,10.20217774260733,46.049977790250075,20,3,True,1.0,0.05
-conditions,2,calibrated,PSI,none needed,259,10.20217774260733,46.049977790250075,115,0,True,120.0,0.65
-conditions,2,calibrated,DDM,"delayed, per engine",259,10.20217774260733,46.049977790250075,1,0,True,287.0,1.0
-conditions,2,calibrated,ADWIN,"delayed, per engine",259,10.20217774260733,46.049977790250075,1,0,True,454.0,1.0
-conditions,2,calibrated,PSI on residuals,none needed,259,10.20217774260733,46.049977790250075,137,0,True,40.0,0.3
-conditions,2,library default,DDM,immediate,259,10.20217774260733,46.049977790250075,4,2,True,48.0,0.35
-conditions,2,library default,ADWIN,immediate,259,10.20217774260733,46.049977790250075,12,2,True,28.0,0.2
-conditions,2,library default,DDM,delayed,259,10.20217774260733,46.049977790250075,12,6,True,197.0,0.95
-conditions,2,library default,ADWIN,delayed,259,10.20217774260733,46.049977790250075,60,7,True,1.0,0.05
-conditions,2,library default,PSI,none needed,259,10.20217774260733,46.049977790250075,187,42,True,0.0,0.05
-conditions,2,library default,DDM,"delayed, per engine",259,10.20217774260733,46.049977790250075,1,0,True,287.0,1.0
-conditions,2,library default,ADWIN,"delayed, per engine",259,10.20217774260733,46.049977790250075,1,0,True,454.0,1.0
-conditions,2,library default,PSI on residuals,none needed,259,10.20217774260733,46.049977790250075,136,0,True,45.0,0.35
-conditions,3,calibrated,DDM,immediate,244,9.451774445333191,45.32487125734532,1,0,True,73.0,0.45
-conditions,3,calibrated,ADWIN,immediate,244,9.451774445333191,45.32487125734532,4,0,True,43.0,0.3
-conditions,3,calibrated,DDM,delayed,244,9.451774445333191,45.32487125734532,1,0,True,350.0,1.0
-conditions,3,calibrated,ADWIN,delayed,244,9.451774445333191,45.32487125734532,20,3,True,52.0,0.4
-conditions,3,calibrated,PSI,none needed,244,9.451774445333191,45.32487125734532,117,0,True,180.0,1.0
-conditions,3,calibrated,DDM,"delayed, per engine",244,9.451774445333191,45.32487125734532,1,0,True,286.0,1.0
-conditions,3,calibrated,ADWIN,"delayed, per engine",244,9.451774445333191,45.32487125734532,1,0,True,448.0,1.0
-conditions,3,calibrated,PSI on residuals,none needed,244,9.451774445333191,45.32487125734532,144,0,True,45.0,0.3
-conditions,3,library default,DDM,immediate,244,9.451774445333191,45.32487125734532,5,0,True,14.0,0.05
-conditions,3,library default,ADWIN,immediate,244,9.451774445333191,45.32487125734532,11,1,True,11.0,0.05
-conditions,3,library default,DDM,delayed,244,9.451774445333191,45.32487125734532,15,4,True,91.0,0.5
-conditions,3,library default,ADWIN,delayed,244,9.451774445333191,45.32487125734532,61,9,True,29.0,0.2
-conditions,3,library default,PSI,none needed,244,9.451774445333191,45.32487125734532,192,39,True,0.0,0.05
-conditions,3,library default,DDM,"delayed, per engine",244,9.451774445333191,45.32487125734532,1,0,True,286.0,1.0
-conditions,3,library default,ADWIN,"delayed, per engine",244,9.451774445333191,45.32487125734532,1,0,True,448.0,1.0
-conditions,3,library default,PSI on residuals,none needed,244,9.451774445333191,45.32487125734532,143,0,True,50.0,0.4
-conditions,4,calibrated,DDM,immediate,257,10.473249322583381,47.022910266450495,1,0,True,71.0,0.55
-conditions,4,calibrated,ADWIN,immediate,257,10.473249322583381,47.022910266450495,4,1,True,62.0,0.55
-conditions,4,calibrated,DDM,delayed,257,10.473249322583381,47.022910266450495,1,0,True,246.0,1.0
-conditions,4,calibrated,ADWIN,delayed,257,10.473249322583381,47.022910266450495,14,1,True,127.0,0.9
-conditions,4,calibrated,PSI,none needed,257,10.473249322583381,47.022910266450495,125,0,True,127.0,0.9
-conditions,4,calibrated,DDM,"delayed, per engine",257,10.473249322583381,47.022910266450495,1,0,True,304.0,1.0
-conditions,4,calibrated,ADWIN,"delayed, per engine",257,10.473249322583381,47.022910266450495,1,0,True,454.0,1.0
-conditions,4,calibrated,PSI on residuals,none needed,257,10.473249322583381,47.022910266450495,144,0,True,32.0,0.4
-conditions,4,library default,DDM,immediate,257,10.473249322583381,47.022910266450495,5,2,True,13.0,0.2
-conditions,4,library default,ADWIN,immediate,257,10.473249322583381,47.022910266450495,12,2,True,30.0,0.4
-conditions,4,library default,DDM,delayed,257,10.473249322583381,47.022910266450495,11,2,True,25.0,0.35
-conditions,4,library default,ADWIN,delayed,257,10.473249322583381,47.022910266450495,49,7,True,25.0,0.35
-conditions,4,library default,PSI,none needed,257,10.473249322583381,47.022910266450495,192,42,True,2.0,0.05
-conditions,4,library default,DDM,"delayed, per engine",257,10.473249322583381,47.022910266450495,1,0,True,304.0,1.0
-conditions,4,library default,ADWIN,"delayed, per engine",257,10.473249322583381,47.022910266450495,1,0,True,454.0,1.0
-conditions,4,library default,PSI on residuals,none needed,257,10.473249322583381,47.022910266450495,143,0,True,37.0,0.45
-fault_mode,0,calibrated,DDM,immediate,241,11.275219203916569,10.749980871466466,0,0,False,,
-fault_mode,0,calibrated,ADWIN,immediate,241,11.275219203916569,10.749980871466466,4,0,True,558.0,1.0
-fault_mode,0,calibrated,DDM,delayed,241,11.275219203916569,10.749980871466466,1,1,False,,
-fault_mode,0,calibrated,ADWIN,delayed,241,11.275219203916569,10.749980871466466,36,3,True,7.0,0.1
-fault_mode,0,calibrated,PSI,none needed,241,11.275219203916569,10.749980871466466,19,0,True,273.0,1.0
-fault_mode,0,calibrated,DDM,"delayed, per engine",241,11.275219203916569,10.749980871466466,0,0,False,,
-fault_mode,0,calibrated,ADWIN,"delayed, per engine",241,11.275219203916569,10.749980871466466,0,0,False,,
-fault_mode,0,calibrated,PSI on residuals,none needed,241,11.275219203916569,10.749980871466466,166,0,True,48.0,0.6
-fault_mode,0,library default,DDM,immediate,241,11.275219203916569,10.749980871466466,8,2,True,261.0,1.0
-fault_mode,0,library default,ADWIN,immediate,241,11.275219203916569,10.749980871466466,16,3,True,110.0,0.95
-fault_mode,0,library default,DDM,delayed,241,11.275219203916569,10.749980871466466,23,5,True,24.0,0.35
-fault_mode,0,library default,ADWIN,delayed,241,11.275219203916569,10.749980871466466,72,10,True,7.0,0.1
-fault_mode,0,library default,PSI,none needed,241,11.275219203916569,10.749980871466466,214,39,True,3.0,0.05
-fault_mode,0,library default,DDM,"delayed, per engine",241,11.275219203916569,10.749980871466466,0,0,False,,
-fault_mode,0,library default,ADWIN,"delayed, per engine",241,11.275219203916569,10.749980871466466,0,0,False,,
-fault_mode,0,library default,PSI on residuals,none needed,241,11.275219203916569,10.749980871466466,165,0,True,53.0,0.65
-fault_mode,1,calibrated,DDM,immediate,241,9.434748271986399,10.749980871466466,0,0,False,,
-fault_mode,1,calibrated,ADWIN,immediate,241,9.434748271986399,10.749980871466466,4,0,True,334.0,1.0
-fault_mode,1,calibrated,DDM,delayed,241,9.434748271986399,10.749980871466466,2,2,False,,
-fault_mode,1,calibrated,ADWIN,delayed,241,9.434748271986399,10.749980871466466,28,4,True,27.0,0.25
-fault_mode,1,calibrated,PSI,none needed,241,9.434748271986399,10.749980871466466,63,0,True,418.0,1.0
-fault_mode,1,calibrated,DDM,"delayed, per engine",241,9.434748271986399,10.749980871466466,0,0,False,,
-fault_mode,1,calibrated,ADWIN,"delayed, per engine",241,9.434748271986399,10.749980871466466,0,0,False,,
-fault_mode,1,calibrated,PSI on residuals,none needed,241,9.434748271986399,10.749980871466466,163,0,True,73.0,0.55
-fault_mode,1,library default,DDM,immediate,241,9.434748271986399,10.749980871466466,7,2,True,312.0,1.0
-fault_mode,1,library default,ADWIN,immediate,241,9.434748271986399,10.749980871466466,13,2,True,78.0,0.55
-fault_mode,1,library default,DDM,delayed,241,9.434748271986399,10.749980871466466,19,5,True,13.0,0.2
-fault_mode,1,library default,ADWIN,delayed,241,9.434748271986399,10.749980871466466,68,9,True,13.0,0.2
-fault_mode,1,library default,PSI,none needed,241,9.434748271986399,10.749980871466466,218,39,True,3.0,0.05
-fault_mode,1,library default,DDM,"delayed, per engine",241,9.434748271986399,10.749980871466466,0,0,False,,
-fault_mode,1,library default,ADWIN,"delayed, per engine",241,9.434748271986399,10.749980871466466,0,0,False,,
-fault_mode,1,library default,PSI on residuals,none needed,241,9.434748271986399,10.749980871466466,141,0,True,123.0,0.85
-fault_mode,2,calibrated,DDM,immediate,256,10.53439998347994,10.749980871466466,0,0,False,,
-fault_mode,2,calibrated,ADWIN,immediate,256,10.53439998347994,10.749980871466466,4,0,True,223.0,1.0
-fault_mode,2,calibrated,DDM,delayed,256,10.53439998347994,10.749980871466466,0,0,False,,
-fault_mode,2,calibrated,ADWIN,delayed,256,10.53439998347994,10.749980871466466,27,2,True,7.0,0.05
-fault_mode,2,calibrated,PSI,none needed,256,10.53439998347994,10.749980871466466,35,0,True,198.0,1.0
-fault_mode,2,calibrated,DDM,"delayed, per engine",256,10.53439998347994,10.749980871466466,0,0,False,,
-fault_mode,2,calibrated,ADWIN,"delayed, per engine",256,10.53439998347994,10.749980871466466,0,0,False,,
-fault_mode,2,calibrated,PSI on residuals,none needed,256,10.53439998347994,10.749980871466466,164,0,True,88.0,0.55
-fault_mode,2,library default,DDM,immediate,256,10.53439998347994,10.749980871466466,8,2,True,91.0,0.6
-fault_mode,2,library default,ADWIN,immediate,256,10.53439998347994,10.749980871466466,13,2,True,31.0,0.25
-fault_mode,2,library default,DDM,delayed,256,10.53439998347994,10.749980871466466,24,3,True,7.0,0.05
-fault_mode,2,library default,ADWIN,delayed,256,10.53439998347994,10.749980871466466,67,9,True,7.0,0.05
-fault_mode,2,library default,PSI,none needed,256,10.53439998347994,10.749980871466466,223,42,True,3.0,0.05
-fault_mode,2,library default,DDM,"delayed, per engine",256,10.53439998347994,10.749980871466466,0,0,False,,
-fault_mode,2,library default,ADWIN,"delayed, per engine",256,10.53439998347994,10.749980871466466,0,0,False,,
-fault_mode,2,library default,PSI on residuals,none needed,256,10.53439998347994,10.749980871466466,158,0,True,113.0,0.7
-fault_mode,3,calibrated,DDM,immediate,256,9.264762132716339,10.749980871466466,0,0,False,,
-fault_mode,3,calibrated,ADWIN,immediate,256,9.264762132716339,10.749980871466466,3,0,True,575.0,1.0
-fault_mode,3,calibrated,DDM,delayed,256,9.264762132716339,10.749980871466466,1,1,False,,
-fault_mode,3,calibrated,ADWIN,delayed,256,9.264762132716339,10.749980871466466,32,3,True,46.0,0.4
-fault_mode,3,calibrated,PSI,none needed,256,9.264762132716339,10.749980871466466,20,0,True,353.0,1.0
-fault_mode,3,calibrated,DDM,"delayed, per engine",256,9.264762132716339,10.749980871466466,0,0,False,,
-fault_mode,3,calibrated,ADWIN,"delayed, per engine",256,9.264762132716339,10.749980871466466,0,0,False,,
-fault_mode,3,calibrated,PSI on residuals,none needed,256,9.264762132716339,10.749980871466466,171,0,True,58.0,0.45
-fault_mode,3,library default,DDM,immediate,256,9.264762132716339,10.749980871466466,7,1,True,12.0,0.1
-fault_mode,3,library default,ADWIN,immediate,256,9.264762132716339,10.749980871466466,14,2,True,63.0,0.45
-fault_mode,3,library default,DDM,delayed,256,9.264762132716339,10.749980871466466,22,5,True,46.0,0.4
-fault_mode,3,library default,ADWIN,delayed,256,9.264762132716339,10.749980871466466,65,13,True,22.0,0.25
-fault_mode,3,library default,PSI,none needed,256,9.264762132716339,10.749980871466466,224,42,True,3.0,0.05
-fault_mode,3,library default,DDM,"delayed, per engine",256,9.264762132716339,10.749980871466466,0,0,False,,
-fault_mode,3,library default,ADWIN,"delayed, per engine",256,9.264762132716339,10.749980871466466,0,0,False,,
-fault_mode,3,library default,PSI on residuals,none needed,256,9.264762132716339,10.749980871466466,167,0,True,78.0,0.5
-fault_mode,4,calibrated,DDM,immediate,247,10.574729203021386,10.749980871466466,1,0,True,673.0,1.0
-fault_mode,4,calibrated,ADWIN,immediate,247,10.574729203021386,10.749980871466466,5,1,True,168.0,0.95
-fault_mode,4,calibrated,DDM,delayed,247,10.574729203021386,10.749980871466466,0,0,False,,
-fault_mode,4,calibrated,ADWIN,delayed,247,10.574729203021386,10.749980871466466,22,1,True,107.0,0.85
-fault_mode,4,calibrated,PSI,none needed,247,10.574729203021386,10.749980871466466,24,0,True,377.0,1.0
-fault_mode,4,calibrated,DDM,"delayed, per engine",247,10.574729203021386,10.749980871466466,0,0,False,,
-fault_mode,4,calibrated,ADWIN,"delayed, per engine",247,10.574729203021386,10.749980871466466,0,0,False,,
-fault_mode,4,calibrated,PSI on residuals,none needed,247,10.574729203021386,10.749980871466466,166,0,True,67.0,0.55
-fault_mode,4,library default,DDM,immediate,247,10.574729203021386,10.749980871466466,3,0,True,396.0,1.0
-fault_mode,4,library default,ADWIN,immediate,247,10.574729203021386,10.749980871466466,14,1,True,8.0,0.1
-fault_mode,4,library default,DDM,delayed,247,10.574729203021386,10.749980871466466,14,3,True,453.0,1.0
-fault_mode,4,library default,ADWIN,delayed,247,10.574729203021386,10.749980871466466,64,7,True,10.0,0.1
-fault_mode,4,library default,PSI,none needed,247,10.574729203021386,10.749980871466466,219,40,True,2.0,0.1
-fault_mode,4,library default,DDM,"delayed, per engine",247,10.574729203021386,10.749980871466466,0,0,False,,
-fault_mode,4,library default,ADWIN,"delayed, per engine",247,10.574729203021386,10.749980871466466,0,0,False,,
-fault_mode,4,library default,PSI on residuals,none needed,247,10.574729203021386,10.749980871466466,159,0,True,102.0,0.85
-sensor_drift,0,calibrated,DDM,immediate,241,11.275219203916569,14.415412843497737,1,0,True,190.0,1.0
-sensor_drift,0,calibrated,ADWIN,immediate,241,11.275219203916569,14.415412843497737,3,0,True,174.0,1.0
-sensor_drift,0,calibrated,DDM,delayed,241,11.275219203916569,14.415412843497737,1,1,False,,
-sensor_drift,0,calibrated,ADWIN,delayed,241,11.275219203916569,14.415412843497737,27,3,True,7.0,0.1
-sensor_drift,0,calibrated,PSI,none needed,241,11.275219203916569,14.415412843497737,4,0,True,722.0,1.0
-sensor_drift,0,calibrated,DDM,"delayed, per engine",241,11.275219203916569,14.415412843497737,1,0,True,333.0,1.0
-sensor_drift,0,calibrated,ADWIN,"delayed, per engine",241,11.275219203916569,14.415412843497737,0,0,False,,
-sensor_drift,0,calibrated,PSI on residuals,none needed,241,11.275219203916569,14.415412843497737,131,0,True,48.0,0.6
-sensor_drift,0,library default,DDM,immediate,241,11.275219203916569,14.415412843497737,8,2,True,75.0,0.75
-sensor_drift,0,library default,ADWIN,immediate,241,11.275219203916569,14.415412843497737,12,3,True,78.0,0.75
-sensor_drift,0,library default,DDM,delayed,241,11.275219203916569,14.415412843497737,31,5,True,24.0,0.35
-sensor_drift,0,library default,ADWIN,delayed,241,11.275219203916569,14.415412843497737,73,10,True,7.0,0.1
-sensor_drift,0,library default,PSI,none needed,241,11.275219203916569,14.415412843497737,179,39,True,3.0,0.05
-sensor_drift,0,library default,DDM,"delayed, per engine",241,11.275219203916569,14.415412843497737,1,0,True,333.0,1.0
-sensor_drift,0,library default,ADWIN,"delayed, per engine",241,11.275219203916569,14.415412843497737,0,0,False,,
-sensor_drift,0,library default,PSI on residuals,none needed,241,11.275219203916569,14.415412843497737,130,0,True,53.0,0.65
-sensor_drift,1,calibrated,DDM,immediate,241,9.434748271986399,14.415412843497739,1,0,True,184.0,0.95
-sensor_drift,1,calibrated,ADWIN,immediate,241,9.434748271986399,14.415412843497739,2,0,True,142.0,0.9
-sensor_drift,1,calibrated,DDM,delayed,241,9.434748271986399,14.415412843497739,2,2,False,,
-sensor_drift,1,calibrated,ADWIN,delayed,241,9.434748271986399,14.415412843497739,22,4,True,27.0,0.25
-sensor_drift,1,calibrated,PSI,none needed,241,9.434748271986399,14.415412843497739,4,0,True,760.0,1.0
-sensor_drift,1,calibrated,DDM,"delayed, per engine",241,9.434748271986399,14.415412843497739,1,0,True,343.0,1.0
-sensor_drift,1,calibrated,ADWIN,"delayed, per engine",241,9.434748271986399,14.415412843497739,0,0,False,,
-sensor_drift,1,calibrated,PSI on residuals,none needed,241,9.434748271986399,14.415412843497739,133,0,True,58.0,0.5
-sensor_drift,1,library default,DDM,immediate,241,9.434748271986399,14.415412843497739,10,2,True,82.0,0.65
-sensor_drift,1,library default,ADWIN,immediate,241,9.434748271986399,14.415412843497739,13,2,True,110.0,0.85
-sensor_drift,1,library default,DDM,delayed,241,9.434748271986399,14.415412843497739,21,5,True,13.0,0.2
-sensor_drift,1,library default,ADWIN,delayed,241,9.434748271986399,14.415412843497739,61,9,True,13.0,0.2
-sensor_drift,1,library default,PSI,none needed,241,9.434748271986399,14.415412843497739,183,39,True,3.0,0.05
-sensor_drift,1,library default,DDM,"delayed, per engine",241,9.434748271986399,14.415412843497739,1,0,True,343.0,1.0
-sensor_drift,1,library default,ADWIN,"delayed, per engine",241,9.434748271986399,14.415412843497739,0,0,False,,
-sensor_drift,1,library default,PSI on residuals,none needed,241,9.434748271986399,14.415412843497739,132,0,True,63.0,0.5
-sensor_drift,2,calibrated,DDM,immediate,256,10.53439998347994,14.415412843497739,1,0,True,294.0,1.0
-sensor_drift,2,calibrated,ADWIN,immediate,256,10.53439998347994,14.415412843497739,2,0,True,127.0,0.75
-sensor_drift,2,calibrated,DDM,delayed,256,10.53439998347994,14.415412843497739,1,0,True,834.0,1.0
-sensor_drift,2,calibrated,ADWIN,delayed,256,10.53439998347994,14.415412843497739,19,2,True,7.0,0.05
-sensor_drift,2,calibrated,PSI,none needed,256,10.53439998347994,14.415412843497739,3,0,True,769.0,1.0
-sensor_drift,2,calibrated,DDM,"delayed, per engine",256,10.53439998347994,14.415412843497739,1,0,True,538.0,1.0
-sensor_drift,2,calibrated,ADWIN,"delayed, per engine",256,10.53439998347994,14.415412843497739,0,0,False,,
-sensor_drift,2,calibrated,PSI on residuals,none needed,256,10.53439998347994,14.415412843497739,135,0,True,58.0,0.45
-sensor_drift,2,library default,DDM,immediate,256,10.53439998347994,14.415412843497739,5,2,True,67.0,0.45
-sensor_drift,2,library default,ADWIN,immediate,256,10.53439998347994,14.415412843497739,11,2,True,95.0,0.6
-sensor_drift,2,library default,DDM,delayed,256,10.53439998347994,14.415412843497739,17,3,True,7.0,0.05
-sensor_drift,2,library default,ADWIN,delayed,256,10.53439998347994,14.415412843497739,71,9,True,7.0,0.05
-sensor_drift,2,library default,PSI,none needed,256,10.53439998347994,14.415412843497739,188,42,True,3.0,0.05
-sensor_drift,2,library default,DDM,"delayed, per engine",256,10.53439998347994,14.415412843497739,1,0,True,538.0,1.0
-sensor_drift,2,library default,ADWIN,"delayed, per engine",256,10.53439998347994,14.415412843497739,0,0,False,,
-sensor_drift,2,library default,PSI on residuals,none needed,256,10.53439998347994,14.415412843497739,134,0,True,63.0,0.45
-sensor_drift,3,calibrated,DDM,immediate,256,9.264762132716339,14.415412843497739,1,0,True,244.0,1.0
-sensor_drift,3,calibrated,ADWIN,immediate,256,9.264762132716339,14.415412843497739,2,0,True,159.0,1.0
-sensor_drift,3,calibrated,DDM,delayed,256,9.264762132716339,14.415412843497739,3,1,True,416.0,1.0
-sensor_drift,3,calibrated,ADWIN,delayed,256,9.264762132716339,14.415412843497739,26,3,True,46.0,0.4
-sensor_drift,3,calibrated,PSI,none needed,256,9.264762132716339,14.415412843497739,4,0,True,728.0,1.0
-sensor_drift,3,calibrated,DDM,"delayed, per engine",256,9.264762132716339,14.415412843497739,1,0,True,347.0,1.0
-sensor_drift,3,calibrated,ADWIN,"delayed, per engine",256,9.264762132716339,14.415412843497739,0,0,False,,
-sensor_drift,3,calibrated,PSI on residuals,none needed,256,9.264762132716339,14.415412843497739,138,0,True,48.0,0.45
-sensor_drift,3,library default,DDM,immediate,256,9.264762132716339,14.415412843497739,6,1,True,14.0,0.2
-sensor_drift,3,library default,ADWIN,immediate,256,9.264762132716339,14.415412843497739,9,2,True,127.0,0.6
-sensor_drift,3,library default,DDM,delayed,256,9.264762132716339,14.415412843497739,19,5,True,46.0,0.4
-sensor_drift,3,library default,ADWIN,delayed,256,9.264762132716339,14.415412843497739,61,13,True,22.0,0.25
-sensor_drift,3,library default,PSI,none needed,256,9.264762132716339,14.415412843497739,189,42,True,3.0,0.05
-sensor_drift,3,library default,DDM,"delayed, per engine",256,9.264762132716339,14.415412843497739,1,0,True,347.0,1.0
-sensor_drift,3,library default,ADWIN,"delayed, per engine",256,9.264762132716339,14.415412843497739,0,0,False,,
-sensor_drift,3,library default,PSI on residuals,none needed,256,9.264762132716339,14.415412843497739,137,0,True,53.0,0.45
-sensor_drift,4,calibrated,DDM,immediate,247,10.574729203021386,14.415412843497737,1,0,True,150.0,0.95
-sensor_drift,4,calibrated,ADWIN,immediate,247,10.574729203021386,14.415412843497737,3,1,True,328.0,1.0
-sensor_drift,4,calibrated,DDM,delayed,247,10.574729203021386,14.415412843497737,0,0,False,,
-sensor_drift,4,calibrated,ADWIN,delayed,247,10.574729203021386,14.415412843497737,22,1,True,107.0,0.85
-sensor_drift,4,calibrated,PSI,none needed,247,10.574729203021386,14.415412843497737,12,0,True,664.0,1.0
-sensor_drift,4,calibrated,DDM,"delayed, per engine",247,10.574729203021386,14.415412843497737,1,0,True,574.0,1.0
-sensor_drift,4,calibrated,ADWIN,"delayed, per engine",247,10.574729203021386,14.415412843497737,0,0,False,,
-sensor_drift,4,calibrated,PSI on residuals,none needed,247,10.574729203021386,14.415412843497737,134,0,True,52.0,0.45
-sensor_drift,4,library default,DDM,immediate,247,10.574729203021386,14.415412843497737,5,0,True,82.0,0.7
-sensor_drift,4,library default,ADWIN,immediate,247,10.574729203021386,14.415412843497737,13,1,True,8.0,0.1
-sensor_drift,4,library default,DDM,delayed,247,10.574729203021386,14.415412843497737,16,3,True,259.0,1.0
-sensor_drift,4,library default,ADWIN,delayed,247,10.574729203021386,14.415412843497737,68,7,True,10.0,0.1
-sensor_drift,4,library default,PSI,none needed,247,10.574729203021386,14.415412843497737,184,40,True,2.0,0.1
-sensor_drift,4,library default,DDM,"delayed, per engine",247,10.574729203021386,14.415412843497737,1,0,True,574.0,1.0
-sensor_drift,4,library default,ADWIN,"delayed, per engine",247,10.574729203021386,14.415412843497737,0,0,False,,
-sensor_drift,4,library default,PSI on residuals,none needed,247,10.574729203021386,14.415412843497737,133,0,True,57.0,0.45
-sensor_stuck,0,calibrated,DDM,immediate,241,11.275219203916569,10.50994156797441,0,0,False,,
-sensor_stuck,0,calibrated,ADWIN,immediate,241,11.275219203916569,10.50994156797441,1,0,True,686.0,1.0
-sensor_stuck,0,calibrated,DDM,delayed,241,11.275219203916569,10.50994156797441,1,1,False,,
-sensor_stuck,0,calibrated,ADWIN,delayed,241,11.275219203916569,10.50994156797441,18,3,True,7.0,0.1
-sensor_stuck,0,calibrated,PSI,none needed,241,11.275219203916569,10.50994156797441,68,0,True,298.0,1.0
-sensor_stuck,0,calibrated,DDM,"delayed, per engine",241,11.275219203916569,10.50994156797441,0,0,False,,
-sensor_stuck,0,calibrated,ADWIN,"delayed, per engine",241,11.275219203916569,10.50994156797441,0,0,False,,
-sensor_stuck,0,calibrated,PSI on residuals,none needed,241,11.275219203916569,10.50994156797441,131,0,True,48.0,0.6
-sensor_stuck,0,library default,DDM,immediate,241,11.275219203916569,10.50994156797441,7,2,True,188.0,1.0
-sensor_stuck,0,library default,ADWIN,immediate,241,11.275219203916569,10.50994156797441,12,3,True,78.0,0.75
-sensor_stuck,0,library default,DDM,delayed,241,11.275219203916569,10.50994156797441,24,5,True,24.0,0.35
-sensor_stuck,0,library default,ADWIN,delayed,241,11.275219203916569,10.50994156797441,55,10,True,7.0,0.1
-sensor_stuck,0,library default,PSI,none needed,241,11.275219203916569,10.50994156797441,179,39,True,3.0,0.05
-sensor_stuck,0,library default,DDM,"delayed, per engine",241,11.275219203916569,10.50994156797441,0,0,False,,
-sensor_stuck,0,library default,ADWIN,"delayed, per engine",241,11.275219203916569,10.50994156797441,0,0,False,,
-sensor_stuck,0,library default,PSI on residuals,none needed,241,11.275219203916569,10.50994156797441,130,0,True,53.0,0.65
-sensor_stuck,1,calibrated,DDM,immediate,241,9.434748271986399,10.50994156797441,0,0,False,,
-sensor_stuck,1,calibrated,ADWIN,immediate,241,9.434748271986399,10.50994156797441,2,0,True,174.0,0.95
-sensor_stuck,1,calibrated,DDM,delayed,241,9.434748271986399,10.50994156797441,2,2,False,,
-sensor_stuck,1,calibrated,ADWIN,delayed,241,9.434748271986399,10.50994156797441,19,4,True,27.0,0.25
-sensor_stuck,1,calibrated,PSI,none needed,241,9.434748271986399,10.50994156797441,61,0,True,253.0,1.0
-sensor_stuck,1,calibrated,DDM,"delayed, per engine",241,9.434748271986399,10.50994156797441,0,0,False,,
-sensor_stuck,1,calibrated,ADWIN,"delayed, per engine",241,9.434748271986399,10.50994156797441,0,0,False,,
-sensor_stuck,1,calibrated,PSI on residuals,none needed,241,9.434748271986399,10.50994156797441,129,0,True,58.0,0.5
-sensor_stuck,1,library default,DDM,immediate,241,9.434748271986399,10.50994156797441,7,2,True,191.0,1.0
-sensor_stuck,1,library default,ADWIN,immediate,241,9.434748271986399,10.50994156797441,14,2,True,110.0,0.85
-sensor_stuck,1,library default,DDM,delayed,241,9.434748271986399,10.50994156797441,8,5,True,13.0,0.2
-sensor_stuck,1,library default,ADWIN,delayed,241,9.434748271986399,10.50994156797441,56,9,True,13.0,0.2
-sensor_stuck,1,library default,PSI,none needed,241,9.434748271986399,10.50994156797441,183,39,True,3.0,0.05
-sensor_stuck,1,library default,DDM,"delayed, per engine",241,9.434748271986399,10.50994156797441,0,0,False,,
-sensor_stuck,1,library default,ADWIN,"delayed, per engine",241,9.434748271986399,10.50994156797441,0,0,False,,
-sensor_stuck,1,library default,PSI on residuals,none needed,241,9.434748271986399,10.50994156797441,120,0,True,68.0,0.5
-sensor_stuck,2,calibrated,DDM,immediate,256,10.53439998347994,10.50994156797441,0,0,False,,
-sensor_stuck,2,calibrated,ADWIN,immediate,256,10.53439998347994,10.50994156797441,2,0,True,63.0,0.45
-sensor_stuck,2,calibrated,DDM,delayed,256,10.53439998347994,10.50994156797441,0,0,False,,
-sensor_stuck,2,calibrated,ADWIN,delayed,256,10.53439998347994,10.50994156797441,20,2,True,7.0,0.05
-sensor_stuck,2,calibrated,PSI,none needed,256,10.53439998347994,10.50994156797441,61,0,True,228.0,1.0
-sensor_stuck,2,calibrated,DDM,"delayed, per engine",256,10.53439998347994,10.50994156797441,0,0,False,,
-sensor_stuck,2,calibrated,ADWIN,"delayed, per engine",256,10.53439998347994,10.50994156797441,0,0,False,,
-sensor_stuck,2,calibrated,PSI on residuals,none needed,256,10.53439998347994,10.50994156797441,134,0,True,63.0,0.45
-sensor_stuck,2,library default,DDM,immediate,256,10.53439998347994,10.50994156797441,5,2,True,116.0,0.7
-sensor_stuck,2,library default,ADWIN,immediate,256,10.53439998347994,10.50994156797441,11,2,True,127.0,0.75
-sensor_stuck,2,library default,DDM,delayed,256,10.53439998347994,10.50994156797441,20,3,True,7.0,0.05
-sensor_stuck,2,library default,ADWIN,delayed,256,10.53439998347994,10.50994156797441,66,9,True,7.0,0.05
-sensor_stuck,2,library default,PSI,none needed,256,10.53439998347994,10.50994156797441,188,42,True,3.0,0.05
-sensor_stuck,2,library default,DDM,"delayed, per engine",256,10.53439998347994,10.50994156797441,0,0,False,,
-sensor_stuck,2,library default,ADWIN,"delayed, per engine",256,10.53439998347994,10.50994156797441,0,0,False,,
-sensor_stuck,2,library default,PSI on residuals,none needed,256,10.53439998347994,10.50994156797441,131,0,True,78.0,0.55
-sensor_stuck,3,calibrated,DDM,immediate,256,9.264762132716339,10.50994156797441,0,0,False,,
-sensor_stuck,3,calibrated,ADWIN,immediate,256,9.264762132716339,10.50994156797441,1,0,True,703.0,1.0
-sensor_stuck,3,calibrated,DDM,delayed,256,9.264762132716339,10.50994156797441,1,1,False,,
-sensor_stuck,3,calibrated,ADWIN,delayed,256,9.264762132716339,10.50994156797441,18,3,True,46.0,0.4
-sensor_stuck,3,calibrated,PSI,none needed,256,9.264762132716339,10.50994156797441,69,0,True,208.0,1.0
-sensor_stuck,3,calibrated,DDM,"delayed, per engine",256,9.264762132716339,10.50994156797441,0,0,False,,
-sensor_stuck,3,calibrated,ADWIN,"delayed, per engine",256,9.264762132716339,10.50994156797441,0,0,False,,
-sensor_stuck,3,calibrated,PSI on residuals,none needed,256,9.264762132716339,10.50994156797441,130,0,True,78.0,0.5
-sensor_stuck,3,library default,DDM,immediate,256,9.264762132716339,10.50994156797441,4,1,True,14.0,0.2
-sensor_stuck,3,library default,ADWIN,immediate,256,9.264762132716339,10.50994156797441,11,2,True,95.0,0.5
-sensor_stuck,3,library default,DDM,delayed,256,9.264762132716339,10.50994156797441,21,5,True,46.0,0.4
-sensor_stuck,3,library default,ADWIN,delayed,256,9.264762132716339,10.50994156797441,59,13,True,22.0,0.25
-sensor_stuck,3,library default,PSI,none needed,256,9.264762132716339,10.50994156797441,189,42,True,3.0,0.05
-sensor_stuck,3,library default,DDM,"delayed, per engine",256,9.264762132716339,10.50994156797441,0,0,False,,
-sensor_stuck,3,library default,ADWIN,"delayed, per engine",256,9.264762132716339,10.50994156797441,0,0,False,,
-sensor_stuck,3,library default,PSI on residuals,none needed,256,9.264762132716339,10.50994156797441,117,0,True,153.0,0.95
-sensor_stuck,4,calibrated,DDM,immediate,247,10.574729203021386,10.50994156797441,0,0,False,,
-sensor_stuck,4,calibrated,ADWIN,immediate,247,10.574729203021386,10.50994156797441,4,1,True,424.0,1.0
-sensor_stuck,4,calibrated,DDM,delayed,247,10.574729203021386,10.50994156797441,0,0,False,,
-sensor_stuck,4,calibrated,ADWIN,delayed,247,10.574729203021386,10.50994156797441,15,1,True,107.0,0.85
-sensor_stuck,4,calibrated,PSI,none needed,247,10.574729203021386,10.50994156797441,67,0,True,222.0,1.0
-sensor_stuck,4,calibrated,DDM,"delayed, per engine",247,10.574729203021386,10.50994156797441,0,0,False,,
-sensor_stuck,4,calibrated,ADWIN,"delayed, per engine",247,10.574729203021386,10.50994156797441,0,0,False,,
-sensor_stuck,4,calibrated,PSI on residuals,none needed,247,10.574729203021386,10.50994156797441,132,0,True,62.0,0.45
-sensor_stuck,4,library default,DDM,immediate,247,10.574729203021386,10.50994156797441,3,0,True,520.0,1.0
-sensor_stuck,4,library default,ADWIN,immediate,247,10.574729203021386,10.50994156797441,11,1,True,8.0,0.1
-sensor_stuck,4,library default,DDM,delayed,247,10.574729203021386,10.50994156797441,17,3,True,259.0,1.0
-sensor_stuck,4,library default,ADWIN,delayed,247,10.574729203021386,10.50994156797441,61,7,True,10.0,0.1
-sensor_stuck,4,library default,PSI,none needed,247,10.574729203021386,10.50994156797441,184,40,True,2.0,0.1
-sensor_stuck,4,library default,DDM,"delayed, per engine",247,10.574729203021386,10.50994156797441,0,0,False,,
-sensor_stuck,4,library default,ADWIN,"delayed, per engine",247,10.574729203021386,10.50994156797441,0,0,False,,
-sensor_stuck,4,library default,PSI on residuals,none needed,247,10.574729203021386,10.50994156797441,129,0,True,77.0,0.7
-sensor_spikes,0,calibrated,DDM,immediate,265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,calibrated,ADWIN,immediate,265,11.197066595774903,11.108998532879985,2,0,True,534.0,1.0
-sensor_spikes,0,calibrated,DDM,delayed,265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,calibrated,ADWIN,delayed,265,11.197066595774903,11.108998532879985,19,6,True,71.0,0.75
-sensor_spikes,0,calibrated,PSI,none needed,265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,calibrated,DDM,"delayed, per engine",265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,calibrated,ADWIN,"delayed, per engine",265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,calibrated,PSI on residuals,none needed,265,11.197066595774903,11.108998532879985,124,0,True,84.0,0.85
-sensor_spikes,0,library default,DDM,immediate,265,11.197066595774903,11.108998532879985,7,2,True,115.0,0.95
-sensor_spikes,0,library default,ADWIN,immediate,265,11.197066595774903,11.108998532879985,13,2,True,54.0,0.65
-sensor_spikes,0,library default,DDM,delayed,265,11.197066595774903,11.108998532879985,21,5,True,93.0,0.95
-sensor_spikes,0,library default,ADWIN,delayed,265,11.197066595774903,11.108998532879985,58,8,True,17.0,0.15
-sensor_spikes,0,library default,PSI,none needed,265,11.197066595774903,11.108998532879985,184,44,True,4.0,0.1
-sensor_spikes,0,library default,DDM,"delayed, per engine",265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,library default,ADWIN,"delayed, per engine",265,11.197066595774903,11.108998532879985,0,0,False,,
-sensor_spikes,0,library default,PSI on residuals,none needed,265,11.197066595774903,11.108998532879985,114,0,True,89.0,0.9
-sensor_spikes,1,calibrated,DDM,immediate,230,9.42418062828091,11.137865706340836,0,0,False,,
-sensor_spikes,1,calibrated,ADWIN,immediate,230,9.42418062828091,11.137865706340836,3,0,True,185.0,1.0
-sensor_spikes,1,calibrated,DDM,delayed,230,9.42418062828091,11.137865706340836,1,1,False,,
-sensor_spikes,1,calibrated,ADWIN,delayed,230,9.42418062828091,11.137865706340836,17,4,True,69.0,0.55
-sensor_spikes,1,calibrated,PSI,none needed,230,9.42418062828091,11.137865706340836,0,0,False,,
-sensor_spikes,1,calibrated,DDM,"delayed, per engine",230,9.42418062828091,11.137865706340836,0,0,False,,
-sensor_spikes,1,calibrated,ADWIN,"delayed, per engine",230,9.42418062828091,11.137865706340836,0,0,False,,
-sensor_spikes,1,calibrated,PSI on residuals,none needed,230,9.42418062828091,11.137865706340836,122,0,True,89.0,0.65
-sensor_spikes,1,library default,DDM,immediate,230,9.42418062828091,11.137865706340836,9,4,True,174.0,0.95
-sensor_spikes,1,library default,ADWIN,immediate,230,9.42418062828091,11.137865706340836,12,1,True,25.0,0.3
-sensor_spikes,1,library default,DDM,delayed,230,9.42418062828091,11.137865706340836,18,2,True,6.0,0.1
-sensor_spikes,1,library default,ADWIN,delayed,230,9.42418062828091,11.137865706340836,54,8,True,6.0,0.1
-sensor_spikes,1,library default,PSI,none needed,230,9.42418062828091,11.137865706340836,180,37,True,4.0,0.1
-sensor_spikes,1,library default,DDM,"delayed, per engine",230,9.42418062828091,11.137865706340836,0,0,False,,
-sensor_spikes,1,library default,ADWIN,"delayed, per engine",230,9.42418062828091,11.137865706340836,0,0,False,,
-sensor_spikes,1,library default,PSI on residuals,none needed,230,9.42418062828091,11.137865706340836,110,0,True,129.0,0.85
-sensor_spikes,2,calibrated,DDM,immediate,270,10.457147837165909,11.099697434422904,1,1,False,,
-sensor_spikes,2,calibrated,ADWIN,immediate,270,10.457147837165909,11.099697434422904,4,1,True,145.0,0.8
-sensor_spikes,2,calibrated,DDM,delayed,270,10.457147837165909,11.099697434422904,0,0,False,,
-sensor_spikes,2,calibrated,ADWIN,delayed,270,10.457147837165909,11.099697434422904,15,3,True,9.0,0.1
-sensor_spikes,2,calibrated,PSI,none needed,270,10.457147837165909,11.099697434422904,0,0,False,,
-sensor_spikes,2,calibrated,DDM,"delayed, per engine",270,10.457147837165909,11.099697434422904,0,0,False,,
-sensor_spikes,2,calibrated,ADWIN,"delayed, per engine",270,10.457147837165909,11.099697434422904,0,0,False,,
-sensor_spikes,2,calibrated,PSI on residuals,none needed,270,10.457147837165909,11.099697434422904,119,0,True,134.0,0.75
-sensor_spikes,2,library default,DDM,immediate,270,10.457147837165909,11.099697434422904,7,2,True,106.0,0.6
-sensor_spikes,2,library default,ADWIN,immediate,270,10.457147837165909,11.099697434422904,11,3,True,113.0,0.7
-sensor_spikes,2,library default,DDM,delayed,270,10.457147837165909,11.099697434422904,13,6,True,8.0,0.1
-sensor_spikes,2,library default,ADWIN,delayed,270,10.457147837165909,11.099697434422904,57,9,True,8.0,0.1
-sensor_spikes,2,library default,PSI,none needed,270,10.457147837165909,11.099697434422904,191,45,True,4.0,0.1
-sensor_spikes,2,library default,DDM,"delayed, per engine",270,10.457147837165909,11.099697434422904,0,0,False,,
-sensor_spikes,2,library default,ADWIN,"delayed, per engine",270,10.457147837165909,11.099697434422904,0,0,False,,
-sensor_spikes,2,library default,PSI on residuals,none needed,270,10.457147837165909,11.099697434422904,102,0,True,189.0,0.95
-sensor_spikes,3,calibrated,DDM,immediate,243,9.540843981984226,11.17165123243371,0,0,False,,
-sensor_spikes,3,calibrated,ADWIN,immediate,243,9.540843981984226,11.17165123243371,2,1,True,684.0,1.0
-sensor_spikes,3,calibrated,DDM,delayed,243,9.540843981984226,11.17165123243371,2,2,False,,
-sensor_spikes,3,calibrated,ADWIN,delayed,243,9.540843981984226,11.17165123243371,20,3,True,20.0,0.25
-sensor_spikes,3,calibrated,PSI,none needed,243,9.540843981984226,11.17165123243371,0,0,False,,
-sensor_spikes,3,calibrated,DDM,"delayed, per engine",243,9.540843981984226,11.17165123243371,0,0,False,,
-sensor_spikes,3,calibrated,ADWIN,"delayed, per engine",243,9.540843981984226,11.17165123243371,0,0,False,,
-sensor_spikes,3,calibrated,PSI on residuals,none needed,243,9.540843981984226,11.17165123243371,119,0,True,136.0,0.75
-sensor_spikes,3,library default,DDM,immediate,243,9.540843981984226,11.17165123243371,8,0,True,33.0,0.35
-sensor_spikes,3,library default,ADWIN,immediate,243,9.540843981984226,11.17165123243371,12,1,True,12.0,0.2
-sensor_spikes,3,library default,DDM,delayed,243,9.540843981984226,11.17165123243371,13,6,True,20.0,0.25
-sensor_spikes,3,library default,ADWIN,delayed,243,9.540843981984226,11.17165123243371,54,8,True,8.0,0.15
-sensor_spikes,3,library default,PSI,none needed,243,9.540843981984226,11.17165123243371,185,39,True,1.0,0.15
-sensor_spikes,3,library default,DDM,"delayed, per engine",243,9.540843981984226,11.17165123243371,0,0,False,,
-sensor_spikes,3,library default,ADWIN,"delayed, per engine",243,9.540843981984226,11.17165123243371,0,0,False,,
-sensor_spikes,3,library default,PSI on residuals,none needed,243,9.540843981984226,11.17165123243371,106,0,True,151.0,0.95
-sensor_spikes,4,calibrated,DDM,immediate,248,10.379733955524049,11.11845032971591,0,0,False,,
-sensor_spikes,4,calibrated,ADWIN,immediate,248,10.379733955524049,11.11845032971591,2,0,True,775.0,1.0
-sensor_spikes,4,calibrated,DDM,delayed,248,10.379733955524049,11.11845032971591,1,1,False,,
-sensor_spikes,4,calibrated,ADWIN,delayed,248,10.379733955524049,11.11845032971591,20,1,True,35.0,0.4
-sensor_spikes,4,calibrated,PSI,none needed,248,10.379733955524049,11.11845032971591,0,0,False,,
-sensor_spikes,4,calibrated,DDM,"delayed, per engine",248,10.379733955524049,11.11845032971591,0,0,False,,
-sensor_spikes,4,calibrated,ADWIN,"delayed, per engine",248,10.379733955524049,11.11845032971591,0,0,False,,
-sensor_spikes,4,calibrated,PSI on residuals,none needed,248,10.379733955524049,11.11845032971591,124,0,True,81.0,0.7
-sensor_spikes,4,library default,DDM,immediate,248,10.379733955524049,11.11845032971591,7,0,True,20.0,0.25
-sensor_spikes,4,library default,ADWIN,immediate,248,10.379733955524049,11.11845032971591,12,1,True,7.0,0.15
-sensor_spikes,4,library default,DDM,delayed,248,10.379733955524049,11.11845032971591,23,3,True,48.0,0.45
-sensor_spikes,4,library default,ADWIN,delayed,248,10.379733955524049,11.11845032971591,51,4,True,35.0,0.4
-sensor_spikes,4,library default,PSI,none needed,248,10.379733955524049,11.11845032971591,183,40,True,1.0,0.1
-sensor_spikes,4,library default,DDM,"delayed, per engine",248,10.379733955524049,11.11845032971591,0,0,False,,
-sensor_spikes,4,library default,ADWIN,"delayed, per engine",248,10.379733955524049,11.11845032971591,0,0,False,,
-sensor_spikes,4,library default,PSI on residuals,none needed,248,10.379733955524049,11.11845032971591,103,0,True,96.0,0.85
+none,0,calibrated,DDM,immediate,241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,calibrated,ADWIN,immediate,241,11.181842278366561,10.206879439169555,2,0,True,302.0,1.0
+none,0,calibrated,DDM,delayed,241,11.181842278366561,10.206879439169555,1,1,False,,
+none,0,calibrated,ADWIN,delayed,241,11.181842278366561,10.206879439169555,17,3,True,7.0,0.1
+none,0,calibrated,PSI,none needed,241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,calibrated,DDM,"delayed, per engine",241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,calibrated,ADWIN,"delayed, per engine",241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,calibrated,PSI on residuals,none needed,241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,library default,DDM,immediate,241,11.181842278366561,10.206879439169555,2,2,False,,
+none,0,library default,ADWIN,immediate,241,11.181842278366561,10.206879439169555,11,3,True,78.0,0.75
+none,0,library default,DDM,delayed,241,11.181842278366561,10.206879439169555,17,4,True,20.0,0.3
+none,0,library default,ADWIN,delayed,241,11.181842278366561,10.206879439169555,54,10,True,20.0,0.3
+none,0,library default,PSI,none needed,241,11.181842278366561,10.206879439169555,179,39,True,3.0,0.05
+none,0,library default,DDM,"delayed, per engine",241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,library default,ADWIN,"delayed, per engine",241,11.181842278366561,10.206879439169555,0,0,False,,
+none,0,library default,PSI on residuals,none needed,241,11.181842278366561,10.206879439169555,0,0,False,,
+none,1,calibrated,DDM,immediate,241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,calibrated,ADWIN,immediate,241,9.206642504156964,10.206879439169555,2,0,True,174.0,0.95
+none,1,calibrated,DDM,delayed,241,9.206642504156964,10.206879439169555,3,3,False,,
+none,1,calibrated,ADWIN,delayed,241,9.206642504156964,10.206879439169555,15,4,True,27.0,0.25
+none,1,calibrated,PSI,none needed,241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,calibrated,DDM,"delayed, per engine",241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,calibrated,ADWIN,"delayed, per engine",241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,calibrated,PSI on residuals,none needed,241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,library default,DDM,immediate,241,9.206642504156964,10.206879439169555,5,2,True,175.0,0.95
+none,1,library default,ADWIN,immediate,241,9.206642504156964,10.206879439169555,13,2,True,110.0,0.85
+none,1,library default,DDM,delayed,241,9.206642504156964,10.206879439169555,25,6,True,27.0,0.25
+none,1,library default,ADWIN,delayed,241,9.206642504156964,10.206879439169555,50,8,True,13.0,0.2
+none,1,library default,PSI,none needed,241,9.206642504156964,10.206879439169555,183,39,True,3.0,0.05
+none,1,library default,DDM,"delayed, per engine",241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,library default,ADWIN,"delayed, per engine",241,9.206642504156964,10.206879439169555,0,0,False,,
+none,1,library default,PSI on residuals,none needed,241,9.206642504156964,10.206879439169555,0,0,False,,
+none,2,calibrated,DDM,immediate,256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,calibrated,ADWIN,immediate,256,10.253249615843426,10.206879439169555,2,0,True,63.0,0.45
+none,2,calibrated,DDM,delayed,256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,calibrated,ADWIN,delayed,256,10.253249615843426,10.206879439169555,15,2,True,7.0,0.05
+none,2,calibrated,PSI,none needed,256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,calibrated,DDM,"delayed, per engine",256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,calibrated,ADWIN,"delayed, per engine",256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,calibrated,PSI on residuals,none needed,256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,library default,DDM,immediate,256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,library default,ADWIN,immediate,256,10.253249615843426,10.206879439169555,11,3,True,127.0,0.75
+none,2,library default,DDM,delayed,256,10.253249615843426,10.206879439169555,21,6,True,7.0,0.05
+none,2,library default,ADWIN,delayed,256,10.253249615843426,10.206879439169555,56,8,True,7.0,0.05
+none,2,library default,PSI,none needed,256,10.253249615843426,10.206879439169555,188,42,True,3.0,0.05
+none,2,library default,DDM,"delayed, per engine",256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,library default,ADWIN,"delayed, per engine",256,10.253249615843426,10.206879439169555,0,0,False,,
+none,2,library default,PSI on residuals,none needed,256,10.253249615843426,10.206879439169555,0,0,False,,
+none,3,calibrated,DDM,immediate,256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,calibrated,ADWIN,immediate,256,9.229469634897749,10.206879439169555,1,0,True,703.0,1.0
+none,3,calibrated,DDM,delayed,256,9.229469634897749,10.206879439169555,1,1,False,,
+none,3,calibrated,ADWIN,delayed,256,9.229469634897749,10.206879439169555,15,3,True,22.0,0.25
+none,3,calibrated,PSI,none needed,256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,calibrated,DDM,"delayed, per engine",256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,calibrated,ADWIN,"delayed, per engine",256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,calibrated,PSI on residuals,none needed,256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,library default,DDM,immediate,256,9.229469634897749,10.206879439169555,8,1,True,14.0,0.2
+none,3,library default,ADWIN,immediate,256,9.229469634897749,10.206879439169555,13,3,True,95.0,0.5
+none,3,library default,DDM,delayed,256,9.229469634897749,10.206879439169555,22,5,True,22.0,0.25
+none,3,library default,ADWIN,delayed,256,9.229469634897749,10.206879439169555,59,11,True,15.0,0.2
+none,3,library default,PSI,none needed,256,9.229469634897749,10.206879439169555,189,42,True,3.0,0.05
+none,3,library default,DDM,"delayed, per engine",256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,library default,ADWIN,"delayed, per engine",256,9.229469634897749,10.206879439169555,0,0,False,,
+none,3,library default,PSI on residuals,none needed,256,9.229469634897749,10.206879439169555,0,0,False,,
+none,4,calibrated,DDM,immediate,247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,calibrated,ADWIN,immediate,247,10.43856479845495,10.206879439169555,3,1,True,648.0,1.0
+none,4,calibrated,DDM,delayed,247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,calibrated,ADWIN,delayed,247,10.43856479845495,10.206879439169555,13,1,True,134.0,0.9
+none,4,calibrated,PSI,none needed,247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,calibrated,DDM,"delayed, per engine",247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,calibrated,ADWIN,"delayed, per engine",247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,calibrated,PSI on residuals,none needed,247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,library default,DDM,immediate,247,10.43856479845495,10.206879439169555,5,1,True,13.0,0.1
+none,4,library default,ADWIN,immediate,247,10.43856479845495,10.206879439169555,13,1,True,8.0,0.1
+none,4,library default,DDM,delayed,247,10.43856479845495,10.206879439169555,16,6,True,36.0,0.4
+none,4,library default,ADWIN,delayed,247,10.43856479845495,10.206879439169555,54,7,True,10.0,0.1
+none,4,library default,PSI,none needed,247,10.43856479845495,10.206879439169555,184,40,True,2.0,0.1
+none,4,library default,DDM,"delayed, per engine",247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,library default,ADWIN,"delayed, per engine",247,10.43856479845495,10.206879439169555,0,0,False,,
+none,4,library default,PSI on residuals,none needed,247,10.43856479845495,10.206879439169555,0,0,False,,
+conditions,0,calibrated,DDM,immediate,240,11.147420066674025,47.50415813732055,1,0,True,76.0,0.75
+conditions,0,calibrated,ADWIN,immediate,240,11.147420066674025,47.50415813732055,3,0,True,47.0,0.55
+conditions,0,calibrated,DDM,delayed,240,11.147420066674025,47.50415813732055,3,2,True,337.0,1.0
+conditions,0,calibrated,ADWIN,delayed,240,11.147420066674025,47.50415813732055,11,2,True,163.0,1.0
+conditions,0,calibrated,PSI,none needed,240,11.147420066674025,47.50415813732055,123,0,True,99.0,0.95
+conditions,0,calibrated,DDM,"delayed, per engine",240,11.147420066674025,47.50415813732055,1,0,True,284.0,1.0
+conditions,0,calibrated,ADWIN,"delayed, per engine",240,11.147420066674025,47.50415813732055,1,0,True,425.0,1.0
+conditions,0,calibrated,PSI on residuals,none needed,240,11.147420066674025,47.50415813732055,136,0,True,34.0,0.45
+conditions,0,library default,DDM,immediate,240,11.147420066674025,47.50415813732055,6,1,True,39.0,0.55
+conditions,0,library default,ADWIN,immediate,240,11.147420066674025,47.50415813732055,12,1,True,15.0,0.15
+conditions,0,library default,DDM,delayed,240,11.147420066674025,47.50415813732055,9,4,True,220.0,1.0
+conditions,0,library default,ADWIN,delayed,240,11.147420066674025,47.50415813732055,57,6,True,1.0,0.05
+conditions,0,library default,PSI,none needed,240,11.147420066674025,47.50415813732055,181,39,True,4.0,0.05
+conditions,0,library default,DDM,"delayed, per engine",240,11.147420066674025,47.50415813732055,1,0,True,227.0,1.0
+conditions,0,library default,ADWIN,"delayed, per engine",240,11.147420066674025,47.50415813732055,1,0,True,425.0,1.0
+conditions,0,library default,PSI on residuals,none needed,240,11.147420066674025,47.50415813732055,135,0,True,39.0,0.55
+conditions,1,calibrated,DDM,immediate,293,9.318118649283866,47.88960171960075,1,0,True,110.0,0.85
+conditions,1,calibrated,ADWIN,immediate,293,9.318118649283866,47.88960171960075,3,0,True,26.0,0.35
+conditions,1,calibrated,DDM,delayed,293,9.318118649283866,47.88960171960075,2,0,True,2.0,0.1
+conditions,1,calibrated,ADWIN,delayed,293,9.318118649283866,47.88960171960075,18,2,True,140.0,0.95
+conditions,1,calibrated,PSI,none needed,293,9.318118649283866,47.88960171960075,116,0,True,136.0,0.85
+conditions,1,calibrated,DDM,"delayed, per engine",293,9.318118649283866,47.88960171960075,1,0,True,308.0,1.0
+conditions,1,calibrated,ADWIN,"delayed, per engine",293,9.318118649283866,47.88960171960075,1,0,True,417.0,1.0
+conditions,1,calibrated,PSI on residuals,none needed,293,9.318118649283866,47.88960171960075,137,0,True,31.0,0.35
+conditions,1,library default,DDM,immediate,293,9.318118649283866,47.88960171960075,10,0,True,34.0,0.4
+conditions,1,library default,ADWIN,immediate,293,9.318118649283866,47.88960171960075,14,2,True,26.0,0.35
+conditions,1,library default,DDM,delayed,293,9.318118649283866,47.88960171960075,15,7,True,119.0,0.85
+conditions,1,library default,ADWIN,delayed,293,9.318118649283866,47.88960171960075,46,9,True,3.0,0.1
+conditions,1,library default,PSI,none needed,293,9.318118649283866,47.88960171960075,192,49,True,1.0,0.1
+conditions,1,library default,DDM,"delayed, per engine",293,9.318118649283866,47.88960171960075,1,0,True,258.0,1.0
+conditions,1,library default,ADWIN,"delayed, per engine",293,9.318118649283866,47.88960171960075,1,0,True,417.0,1.0
+conditions,1,library default,PSI on residuals,none needed,293,9.318118649283866,47.88960171960075,136,0,True,36.0,0.4
+conditions,2,calibrated,DDM,immediate,259,9.909311586807796,49.07504963294141,1,0,True,113.0,0.65
+conditions,2,calibrated,ADWIN,immediate,259,9.909311586807796,49.07504963294141,3,0,True,60.0,0.45
+conditions,2,calibrated,DDM,delayed,259,9.909311586807796,49.07504963294141,2,1,True,670.0,1.0
+conditions,2,calibrated,ADWIN,delayed,259,9.909311586807796,49.07504963294141,22,4,True,1.0,0.05
+conditions,2,calibrated,PSI,none needed,259,9.909311586807796,49.07504963294141,115,0,True,120.0,0.65
+conditions,2,calibrated,DDM,"delayed, per engine",259,9.909311586807796,49.07504963294141,1,0,True,353.0,1.0
+conditions,2,calibrated,ADWIN,"delayed, per engine",259,9.909311586807796,49.07504963294141,1,0,True,454.0,1.0
+conditions,2,calibrated,PSI on residuals,none needed,259,9.909311586807796,49.07504963294141,137,0,True,40.0,0.3
+conditions,2,library default,DDM,immediate,259,9.909311586807796,49.07504963294141,4,1,True,52.0,0.35
+conditions,2,library default,ADWIN,immediate,259,9.909311586807796,49.07504963294141,13,2,True,28.0,0.2
+conditions,2,library default,DDM,delayed,259,9.909311586807796,49.07504963294141,19,7,True,1.0,0.05
+conditions,2,library default,ADWIN,delayed,259,9.909311586807796,49.07504963294141,62,8,True,1.0,0.05
+conditions,2,library default,PSI,none needed,259,9.909311586807796,49.07504963294141,187,42,True,0.0,0.05
+conditions,2,library default,DDM,"delayed, per engine",259,9.909311586807796,49.07504963294141,1,0,True,303.0,1.0
+conditions,2,library default,ADWIN,"delayed, per engine",259,9.909311586807796,49.07504963294141,1,0,True,454.0,1.0
+conditions,2,library default,PSI on residuals,none needed,259,9.909311586807796,49.07504963294141,136,0,True,45.0,0.35
+conditions,3,calibrated,DDM,immediate,244,9.421243908060916,48.421222755948136,2,0,True,94.0,0.5
+conditions,3,calibrated,ADWIN,immediate,244,9.421243908060916,48.421222755948136,5,1,True,75.0,0.5
+conditions,3,calibrated,DDM,delayed,244,9.421243908060916,48.421222755948136,4,1,True,247.0,1.0
+conditions,3,calibrated,ADWIN,delayed,244,9.421243908060916,48.421222755948136,20,3,True,32.0,0.2
+conditions,3,calibrated,PSI,none needed,244,9.421243908060916,48.421222755948136,117,0,True,180.0,1.0
+conditions,3,calibrated,DDM,"delayed, per engine",244,9.421243908060916,48.421222755948136,1,0,True,341.0,1.0
+conditions,3,calibrated,ADWIN,"delayed, per engine",244,9.421243908060916,48.421222755948136,1,0,True,448.0,1.0
+conditions,3,calibrated,PSI on residuals,none needed,244,9.421243908060916,48.421222755948136,144,0,True,45.0,0.3
+conditions,3,library default,DDM,immediate,244,9.421243908060916,48.421222755948136,7,0,True,10.0,0.05
+conditions,3,library default,ADWIN,immediate,244,9.421243908060916,48.421222755948136,12,1,True,11.0,0.05
+conditions,3,library default,DDM,delayed,244,9.421243908060916,48.421222755948136,10,3,True,185.0,1.0
+conditions,3,library default,ADWIN,delayed,244,9.421243908060916,48.421222755948136,64,8,True,13.0,0.05
+conditions,3,library default,PSI,none needed,244,9.421243908060916,48.421222755948136,192,39,True,0.0,0.05
+conditions,3,library default,DDM,"delayed, per engine",244,9.421243908060916,48.421222755948136,1,0,True,306.0,1.0
+conditions,3,library default,ADWIN,"delayed, per engine",244,9.421243908060916,48.421222755948136,1,0,True,448.0,1.0
+conditions,3,library default,PSI on residuals,none needed,244,9.421243908060916,48.421222755948136,143,0,True,50.0,0.4
+conditions,4,calibrated,DDM,immediate,257,10.402291558171349,50.22491759672847,1,0,True,226.0,1.0
+conditions,4,calibrated,ADWIN,immediate,257,10.402291558171349,50.22491759672847,4,1,True,62.0,0.55
+conditions,4,calibrated,DDM,delayed,257,10.402291558171349,50.22491759672847,0,0,False,,
+conditions,4,calibrated,ADWIN,delayed,257,10.402291558171349,50.22491759672847,14,1,True,127.0,0.9
+conditions,4,calibrated,PSI,none needed,257,10.402291558171349,50.22491759672847,125,0,True,127.0,0.9
+conditions,4,calibrated,DDM,"delayed, per engine",257,10.402291558171349,50.22491759672847,1,0,True,398.0,1.0
+conditions,4,calibrated,ADWIN,"delayed, per engine",257,10.402291558171349,50.22491759672847,1,0,True,454.0,1.0
+conditions,4,calibrated,PSI on residuals,none needed,257,10.402291558171349,50.22491759672847,144,0,True,32.0,0.4
+conditions,4,library default,DDM,immediate,257,10.402291558171349,50.22491759672847,5,1,True,20.0,0.25
+conditions,4,library default,ADWIN,immediate,257,10.402291558171349,50.22491759672847,15,3,True,62.0,0.55
+conditions,4,library default,DDM,delayed,257,10.402291558171349,50.22491759672847,15,4,True,25.0,0.35
+conditions,4,library default,ADWIN,delayed,257,10.402291558171349,50.22491759672847,46,5,True,8.0,0.15
+conditions,4,library default,PSI,none needed,257,10.402291558171349,50.22491759672847,192,42,True,2.0,0.05
+conditions,4,library default,DDM,"delayed, per engine",257,10.402291558171349,50.22491759672847,1,0,True,327.0,1.0
+conditions,4,library default,ADWIN,"delayed, per engine",257,10.402291558171349,50.22491759672847,1,0,True,454.0,1.0
+conditions,4,library default,PSI on residuals,none needed,257,10.402291558171349,50.22491759672847,143,0,True,37.0,0.45
+fault_mode,0,calibrated,DDM,immediate,241,11.181842278366561,10.099272018663298,0,0,False,,
+fault_mode,0,calibrated,ADWIN,immediate,241,11.181842278366561,10.099272018663298,4,0,True,142.0,0.95
+fault_mode,0,calibrated,DDM,delayed,241,11.181842278366561,10.099272018663298,1,1,False,,
+fault_mode,0,calibrated,ADWIN,delayed,241,11.181842278366561,10.099272018663298,27,3,True,7.0,0.1
+fault_mode,0,calibrated,PSI,none needed,241,11.181842278366561,10.099272018663298,19,0,True,273.0,1.0
+fault_mode,0,calibrated,DDM,"delayed, per engine",241,11.181842278366561,10.099272018663298,0,0,False,,
+fault_mode,0,calibrated,ADWIN,"delayed, per engine",241,11.181842278366561,10.099272018663298,0,0,False,,
+fault_mode,0,calibrated,PSI on residuals,none needed,241,11.181842278366561,10.099272018663298,166,0,True,48.0,0.6
+fault_mode,0,library default,DDM,immediate,241,11.181842278366561,10.099272018663298,7,2,True,256.0,1.0
+fault_mode,0,library default,ADWIN,immediate,241,11.181842278366561,10.099272018663298,18,3,True,46.0,0.6
+fault_mode,0,library default,DDM,delayed,241,11.181842278366561,10.099272018663298,17,4,True,20.0,0.3
+fault_mode,0,library default,ADWIN,delayed,241,11.181842278366561,10.099272018663298,69,10,True,20.0,0.3
+fault_mode,0,library default,PSI,none needed,241,11.181842278366561,10.099272018663298,214,39,True,3.0,0.05
+fault_mode,0,library default,DDM,"delayed, per engine",241,11.181842278366561,10.099272018663298,0,0,False,,
+fault_mode,0,library default,ADWIN,"delayed, per engine",241,11.181842278366561,10.099272018663298,0,0,False,,
+fault_mode,0,library default,PSI on residuals,none needed,241,11.181842278366561,10.099272018663298,165,0,True,53.0,0.65
+fault_mode,1,calibrated,DDM,immediate,241,9.206642504156964,10.099272018663298,0,0,False,,
+fault_mode,1,calibrated,ADWIN,immediate,241,9.206642504156964,10.099272018663298,6,0,True,334.0,1.0
+fault_mode,1,calibrated,DDM,delayed,241,9.206642504156964,10.099272018663298,3,3,False,,
+fault_mode,1,calibrated,ADWIN,delayed,241,9.206642504156964,10.099272018663298,25,4,True,27.0,0.25
+fault_mode,1,calibrated,PSI,none needed,241,9.206642504156964,10.099272018663298,63,0,True,418.0,1.0
+fault_mode,1,calibrated,DDM,"delayed, per engine",241,9.206642504156964,10.099272018663298,0,0,False,,
+fault_mode,1,calibrated,ADWIN,"delayed, per engine",241,9.206642504156964,10.099272018663298,0,0,False,,
+fault_mode,1,calibrated,PSI on residuals,none needed,241,9.206642504156964,10.099272018663298,163,0,True,73.0,0.55
+fault_mode,1,library default,DDM,immediate,241,9.206642504156964,10.099272018663298,9,2,True,110.0,0.85
+fault_mode,1,library default,ADWIN,immediate,241,9.206642504156964,10.099272018663298,16,2,True,78.0,0.55
+fault_mode,1,library default,DDM,delayed,241,9.206642504156964,10.099272018663298,26,6,True,27.0,0.25
+fault_mode,1,library default,ADWIN,delayed,241,9.206642504156964,10.099272018663298,63,8,True,13.0,0.2
+fault_mode,1,library default,PSI,none needed,241,9.206642504156964,10.099272018663298,218,39,True,3.0,0.05
+fault_mode,1,library default,DDM,"delayed, per engine",241,9.206642504156964,10.099272018663298,0,0,False,,
+fault_mode,1,library default,ADWIN,"delayed, per engine",241,9.206642504156964,10.099272018663298,0,0,False,,
+fault_mode,1,library default,PSI on residuals,none needed,241,9.206642504156964,10.099272018663298,141,0,True,123.0,0.85
+fault_mode,2,calibrated,DDM,immediate,256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,calibrated,ADWIN,immediate,256,10.253249615843426,10.099272018663298,4,0,True,191.0,0.95
+fault_mode,2,calibrated,DDM,delayed,256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,calibrated,ADWIN,delayed,256,10.253249615843426,10.099272018663298,27,2,True,7.0,0.05
+fault_mode,2,calibrated,PSI,none needed,256,10.253249615843426,10.099272018663298,35,0,True,198.0,1.0
+fault_mode,2,calibrated,DDM,"delayed, per engine",256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,calibrated,ADWIN,"delayed, per engine",256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,calibrated,PSI on residuals,none needed,256,10.253249615843426,10.099272018663298,164,0,True,88.0,0.55
+fault_mode,2,library default,DDM,immediate,256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,library default,ADWIN,immediate,256,10.253249615843426,10.099272018663298,14,3,True,31.0,0.25
+fault_mode,2,library default,DDM,delayed,256,10.253249615843426,10.099272018663298,22,6,True,7.0,0.05
+fault_mode,2,library default,ADWIN,delayed,256,10.253249615843426,10.099272018663298,60,8,True,7.0,0.05
+fault_mode,2,library default,PSI,none needed,256,10.253249615843426,10.099272018663298,223,42,True,3.0,0.05
+fault_mode,2,library default,DDM,"delayed, per engine",256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,library default,ADWIN,"delayed, per engine",256,10.253249615843426,10.099272018663298,0,0,False,,
+fault_mode,2,library default,PSI on residuals,none needed,256,10.253249615843426,10.099272018663298,158,0,True,113.0,0.7
+fault_mode,3,calibrated,DDM,immediate,256,9.229469634897749,10.099272018663298,0,0,False,,
+fault_mode,3,calibrated,ADWIN,immediate,256,9.229469634897749,10.099272018663298,3,0,True,735.0,1.0
+fault_mode,3,calibrated,DDM,delayed,256,9.229469634897749,10.099272018663298,1,1,False,,
+fault_mode,3,calibrated,ADWIN,delayed,256,9.229469634897749,10.099272018663298,29,3,True,22.0,0.25
+fault_mode,3,calibrated,PSI,none needed,256,9.229469634897749,10.099272018663298,20,0,True,353.0,1.0
+fault_mode,3,calibrated,DDM,"delayed, per engine",256,9.229469634897749,10.099272018663298,0,0,False,,
+fault_mode,3,calibrated,ADWIN,"delayed, per engine",256,9.229469634897749,10.099272018663298,0,0,False,,
+fault_mode,3,calibrated,PSI on residuals,none needed,256,9.229469634897749,10.099272018663298,171,0,True,58.0,0.45
+fault_mode,3,library default,DDM,immediate,256,9.229469634897749,10.099272018663298,4,1,True,13.0,0.1
+fault_mode,3,library default,ADWIN,immediate,256,9.229469634897749,10.099272018663298,14,3,True,63.0,0.45
+fault_mode,3,library default,DDM,delayed,256,9.229469634897749,10.099272018663298,22,5,True,22.0,0.25
+fault_mode,3,library default,ADWIN,delayed,256,9.229469634897749,10.099272018663298,65,11,True,15.0,0.2
+fault_mode,3,library default,PSI,none needed,256,9.229469634897749,10.099272018663298,224,42,True,3.0,0.05
+fault_mode,3,library default,DDM,"delayed, per engine",256,9.229469634897749,10.099272018663298,0,0,False,,
+fault_mode,3,library default,ADWIN,"delayed, per engine",256,9.229469634897749,10.099272018663298,0,0,False,,
+fault_mode,3,library default,PSI on residuals,none needed,256,9.229469634897749,10.099272018663298,167,0,True,78.0,0.5
+fault_mode,4,calibrated,DDM,immediate,247,10.43856479845495,10.099272018663298,0,0,False,,
+fault_mode,4,calibrated,ADWIN,immediate,247,10.43856479845495,10.099272018663298,5,1,True,168.0,0.95
+fault_mode,4,calibrated,DDM,delayed,247,10.43856479845495,10.099272018663298,0,0,False,,
+fault_mode,4,calibrated,ADWIN,delayed,247,10.43856479845495,10.099272018663298,21,1,True,134.0,0.9
+fault_mode,4,calibrated,PSI,none needed,247,10.43856479845495,10.099272018663298,24,0,True,377.0,1.0
+fault_mode,4,calibrated,DDM,"delayed, per engine",247,10.43856479845495,10.099272018663298,0,0,False,,
+fault_mode,4,calibrated,ADWIN,"delayed, per engine",247,10.43856479845495,10.099272018663298,0,0,False,,
+fault_mode,4,calibrated,PSI on residuals,none needed,247,10.43856479845495,10.099272018663298,166,0,True,67.0,0.55
+fault_mode,4,library default,DDM,immediate,247,10.43856479845495,10.099272018663298,5,1,True,18.0,0.2
+fault_mode,4,library default,ADWIN,immediate,247,10.43856479845495,10.099272018663298,13,1,True,8.0,0.1
+fault_mode,4,library default,DDM,delayed,247,10.43856479845495,10.099272018663298,22,6,True,36.0,0.4
+fault_mode,4,library default,ADWIN,delayed,247,10.43856479845495,10.099272018663298,63,7,True,10.0,0.1
+fault_mode,4,library default,PSI,none needed,247,10.43856479845495,10.099272018663298,219,40,True,2.0,0.1
+fault_mode,4,library default,DDM,"delayed, per engine",247,10.43856479845495,10.099272018663298,0,0,False,,
+fault_mode,4,library default,ADWIN,"delayed, per engine",247,10.43856479845495,10.099272018663298,0,0,False,,
+fault_mode,4,library default,PSI on residuals,none needed,247,10.43856479845495,10.099272018663298,159,0,True,102.0,0.85
+conditions_fault,0,calibrated,DDM,immediate,234,11.05962814955984,51.28041265998215,2,1,True,73.0,0.7
+conditions_fault,0,calibrated,ADWIN,immediate,234,11.05962814955984,51.28041265998215,5,0,True,21.0,0.3
+conditions_fault,0,calibrated,DDM,delayed,234,11.05962814955984,51.28041265998215,3,1,True,141.0,0.95
+conditions_fault,0,calibrated,ADWIN,delayed,234,11.05962814955984,51.28041265998215,13,2,True,30.0,0.45
+conditions_fault,0,calibrated,PSI,none needed,234,11.05962814955984,51.28041265998215,161,0,True,100.0,0.95
+conditions_fault,0,calibrated,DDM,"delayed, per engine",234,11.05962814955984,51.28041265998215,1,0,True,264.0,1.0
+conditions_fault,0,calibrated,ADWIN,"delayed, per engine",234,11.05962814955984,51.28041265998215,1,0,True,507.0,1.0
+conditions_fault,0,calibrated,PSI on residuals,none needed,234,11.05962814955984,51.28041265998215,175,0,True,30.0,0.45
+conditions_fault,0,library default,DDM,immediate,234,11.05962814955984,51.28041265998215,3,1,True,99.0,0.95
+conditions_fault,0,library default,ADWIN,immediate,234,11.05962814955984,51.28041265998215,15,2,True,21.0,0.3
+conditions_fault,0,library default,DDM,delayed,234,11.05962814955984,51.28041265998215,10,3,True,111.0,0.95
+conditions_fault,0,library default,ADWIN,delayed,234,11.05962814955984,51.28041265998215,50,8,True,17.0,0.3
+conditions_fault,0,library default,PSI,none needed,234,11.05962814955984,51.28041265998215,218,37,True,0.0,0.05
+conditions_fault,0,library default,DDM,"delayed, per engine",234,11.05962814955984,51.28041265998215,1,0,True,152.0,0.95
+conditions_fault,0,library default,ADWIN,"delayed, per engine",234,11.05962814955984,51.28041265998215,1,0,True,507.0,1.0
+conditions_fault,0,library default,PSI on residuals,none needed,234,11.05962814955984,51.28041265998215,173,0,True,40.0,0.55
+conditions_fault,1,calibrated,DDM,immediate,277,9.377245911504044,51.89104318066336,1,0,True,79.0,0.55
+conditions_fault,1,calibrated,ADWIN,immediate,277,9.377245911504044,51.89104318066336,5,0,True,42.0,0.5
+conditions_fault,1,calibrated,DDM,delayed,277,9.377245911504044,51.89104318066336,3,1,True,245.0,1.0
+conditions_fault,1,calibrated,ADWIN,delayed,277,9.377245911504044,51.89104318066336,17,2,True,162.0,0.95
+conditions_fault,1,calibrated,PSI,none needed,277,9.377245911504044,51.89104318066336,152,0,True,112.0,0.85
+conditions_fault,1,calibrated,DDM,"delayed, per engine",277,9.377245911504044,51.89104318066336,1,0,True,293.0,1.0
+conditions_fault,1,calibrated,ADWIN,"delayed, per engine",277,9.377245911504044,51.89104318066336,1,0,True,457.0,1.0
+conditions_fault,1,calibrated,PSI on residuals,none needed,277,9.377245911504044,51.89104318066336,168,0,True,32.0,0.4
+conditions_fault,1,library default,DDM,immediate,277,9.377245911504044,51.89104318066336,7,0,True,38.0,0.45
+conditions_fault,1,library default,ADWIN,immediate,277,9.377245911504044,51.89104318066336,16,2,True,42.0,0.5
+conditions_fault,1,library default,DDM,delayed,277,9.377245911504044,51.89104318066336,12,5,True,12.0,0.15
+conditions_fault,1,library default,ADWIN,delayed,277,9.377245911504044,51.89104318066336,49,8,True,0.0,0.05
+conditions_fault,1,library default,PSI,none needed,277,9.377245911504044,51.89104318066336,220,46,True,2.0,0.05
+conditions_fault,1,library default,DDM,"delayed, per engine",277,9.377245911504044,51.89104318066336,1,0,True,264.0,1.0
+conditions_fault,1,library default,ADWIN,"delayed, per engine",277,9.377245911504044,51.89104318066336,1,0,True,457.0,1.0
+conditions_fault,1,library default,PSI on residuals,none needed,277,9.377245911504044,51.89104318066336,167,0,True,37.0,0.4
+conditions_fault,2,calibrated,DDM,immediate,255,10.026103591852927,52.35720030273903,1,0,True,117.0,0.7
+conditions_fault,2,calibrated,ADWIN,immediate,255,10.026103591852927,52.35720030273903,4,0,True,32.0,0.25
+conditions_fault,2,calibrated,DDM,delayed,255,10.026103591852927,52.35720030273903,2,1,True,275.0,1.0
+conditions_fault,2,calibrated,ADWIN,delayed,255,10.026103591852927,52.35720030273903,19,3,True,4.0,0.05
+conditions_fault,2,calibrated,PSI,none needed,255,10.026103591852927,52.35720030273903,155,0,True,119.0,0.7
+conditions_fault,2,calibrated,DDM,"delayed, per engine",255,10.026103591852927,52.35720030273903,1,0,True,405.0,1.0
+conditions_fault,2,calibrated,ADWIN,"delayed, per engine",255,10.026103591852927,52.35720030273903,1,0,True,507.0,1.0
+conditions_fault,2,calibrated,PSI on residuals,none needed,255,10.026103591852927,52.35720030273903,177,0,True,34.0,0.25
+conditions_fault,2,library default,DDM,immediate,255,10.026103591852927,52.35720030273903,6,3,True,42.0,0.35
+conditions_fault,2,library default,ADWIN,immediate,255,10.026103591852927,52.35720030273903,16,2,True,32.0,0.25
+conditions_fault,2,library default,DDM,delayed,255,10.026103591852927,52.35720030273903,15,5,True,4.0,0.05
+conditions_fault,2,library default,ADWIN,delayed,255,10.026103591852927,52.35720030273903,54,7,True,4.0,0.05
+conditions_fault,2,library default,PSI,none needed,255,10.026103591852927,52.35720030273903,225,42,True,4.0,0.05
+conditions_fault,2,library default,DDM,"delayed, per engine",255,10.026103591852927,52.35720030273903,1,0,True,333.0,1.0
+conditions_fault,2,library default,ADWIN,"delayed, per engine",255,10.026103591852927,52.35720030273903,1,0,True,507.0,1.0
+conditions_fault,2,library default,PSI on residuals,none needed,255,10.026103591852927,52.35720030273903,175,0,True,44.0,0.4
+conditions_fault,3,calibrated,DDM,immediate,249,9.113856068035895,51.990995543029115,1,0,True,101.0,0.5
+conditions_fault,3,calibrated,ADWIN,immediate,249,9.113856068035895,51.990995543029115,4,0,True,38.0,0.25
+conditions_fault,3,calibrated,DDM,delayed,249,9.113856068035895,51.990995543029115,2,1,True,422.0,1.0
+conditions_fault,3,calibrated,ADWIN,delayed,249,9.113856068035895,51.990995543029115,17,2,True,52.0,0.45
+conditions_fault,3,calibrated,PSI,none needed,249,9.113856068035895,51.990995543029115,141,0,True,170.0,1.0
+conditions_fault,3,calibrated,DDM,"delayed, per engine",249,9.113856068035895,51.990995543029115,1,0,True,344.0,1.0
+conditions_fault,3,calibrated,ADWIN,"delayed, per engine",249,9.113856068035895,51.990995543029115,1,0,True,525.0,1.0
+conditions_fault,3,calibrated,PSI on residuals,none needed,249,9.113856068035895,51.990995543029115,166,0,True,45.0,0.45
+conditions_fault,3,library default,DDM,immediate,249,9.113856068035895,51.990995543029115,6,2,True,52.0,0.45
+conditions_fault,3,library default,ADWIN,immediate,249,9.113856068035895,51.990995543029115,14,3,True,38.0,0.25
+conditions_fault,3,library default,DDM,delayed,249,9.113856068035895,51.990995543029115,19,4,True,25.0,0.2
+conditions_fault,3,library default,ADWIN,delayed,249,9.113856068035895,51.990995543029115,58,10,True,12.0,0.05
+conditions_fault,3,library default,PSI,none needed,249,9.113856068035895,51.990995543029115,215,40,True,0.0,0.05
+conditions_fault,3,library default,DDM,"delayed, per engine",249,9.113856068035895,51.990995543029115,1,0,True,294.0,1.0
+conditions_fault,3,library default,ADWIN,"delayed, per engine",249,9.113856068035895,51.990995543029115,1,0,True,525.0,1.0
+conditions_fault,3,library default,PSI on residuals,none needed,249,9.113856068035895,51.990995543029115,165,0,True,50.0,0.45
+conditions_fault,4,calibrated,DDM,immediate,257,10.402291558171349,52.48280795018344,1,0,True,221.0,1.0
+conditions_fault,4,calibrated,ADWIN,immediate,257,10.402291558171349,52.48280795018344,5,1,True,62.0,0.55
+conditions_fault,4,calibrated,DDM,delayed,257,10.402291558171349,52.48280795018344,1,0,True,934.0,1.0
+conditions_fault,4,calibrated,ADWIN,delayed,257,10.402291558171349,52.48280795018344,15,1,True,127.0,0.9
+conditions_fault,4,calibrated,PSI,none needed,257,10.402291558171349,52.48280795018344,145,0,True,127.0,0.9
+conditions_fault,4,calibrated,DDM,"delayed, per engine",257,10.402291558171349,52.48280795018344,1,0,True,444.0,1.0
+conditions_fault,4,calibrated,ADWIN,"delayed, per engine",257,10.402291558171349,52.48280795018344,1,0,True,490.0,1.0
+conditions_fault,4,calibrated,PSI on residuals,none needed,257,10.402291558171349,52.48280795018344,164,0,True,32.0,0.4
+conditions_fault,4,library default,DDM,immediate,257,10.402291558171349,52.48280795018344,7,1,True,20.0,0.25
+conditions_fault,4,library default,ADWIN,immediate,257,10.402291558171349,52.48280795018344,14,3,True,62.0,0.55
+conditions_fault,4,library default,DDM,delayed,257,10.402291558171349,52.48280795018344,13,4,True,25.0,0.35
+conditions_fault,4,library default,ADWIN,delayed,257,10.402291558171349,52.48280795018344,54,5,True,8.0,0.15
+conditions_fault,4,library default,PSI,none needed,257,10.402291558171349,52.48280795018344,212,42,True,2.0,0.05
+conditions_fault,4,library default,DDM,"delayed, per engine",257,10.402291558171349,52.48280795018344,1,0,True,352.0,1.0
+conditions_fault,4,library default,ADWIN,"delayed, per engine",257,10.402291558171349,52.48280795018344,1,0,True,490.0,1.0
+conditions_fault,4,library default,PSI on residuals,none needed,257,10.402291558171349,52.48280795018344,163,0,True,37.0,0.45
+sensor_drift,0,calibrated,DDM,immediate,241,11.181842278366561,16.15865756538207,1,0,True,507.0,1.0
+sensor_drift,0,calibrated,ADWIN,immediate,241,11.181842278366561,16.15865756538207,4,0,True,110.0,0.95
+sensor_drift,0,calibrated,DDM,delayed,241,11.181842278366561,16.15865756538207,1,1,False,,
+sensor_drift,0,calibrated,ADWIN,delayed,241,11.181842278366561,16.15865756538207,31,3,True,7.0,0.1
+sensor_drift,0,calibrated,PSI,none needed,241,11.181842278366561,16.15865756538207,4,0,True,722.0,1.0
+sensor_drift,0,calibrated,DDM,"delayed, per engine",241,11.181842278366561,16.15865756538207,1,0,True,616.0,1.0
+sensor_drift,0,calibrated,ADWIN,"delayed, per engine",241,11.181842278366561,16.15865756538207,0,0,False,,
+sensor_drift,0,calibrated,PSI on residuals,none needed,241,11.181842278366561,16.15865756538207,131,0,True,48.0,0.6
+sensor_drift,0,library default,DDM,immediate,241,11.181842278366561,16.15865756538207,6,2,True,84.0,0.85
+sensor_drift,0,library default,ADWIN,immediate,241,11.181842278366561,16.15865756538207,13,3,True,78.0,0.75
+sensor_drift,0,library default,DDM,delayed,241,11.181842278366561,16.15865756538207,25,4,True,20.0,0.3
+sensor_drift,0,library default,ADWIN,delayed,241,11.181842278366561,16.15865756538207,76,10,True,20.0,0.3
+sensor_drift,0,library default,PSI,none needed,241,11.181842278366561,16.15865756538207,179,39,True,3.0,0.05
+sensor_drift,0,library default,DDM,"delayed, per engine",241,11.181842278366561,16.15865756538207,1,0,True,290.0,1.0
+sensor_drift,0,library default,ADWIN,"delayed, per engine",241,11.181842278366561,16.15865756538207,0,0,False,,
+sensor_drift,0,library default,PSI on residuals,none needed,241,11.181842278366561,16.15865756538207,130,0,True,53.0,0.65
+sensor_drift,1,calibrated,DDM,immediate,241,9.206642504156964,16.15865756538207,1,0,True,280.0,1.0
+sensor_drift,1,calibrated,ADWIN,immediate,241,9.206642504156964,16.15865756538207,3,0,True,110.0,0.85
+sensor_drift,1,calibrated,DDM,delayed,241,9.206642504156964,16.15865756538207,4,3,True,305.0,1.0
+sensor_drift,1,calibrated,ADWIN,delayed,241,9.206642504156964,16.15865756538207,26,4,True,27.0,0.25
+sensor_drift,1,calibrated,PSI,none needed,241,9.206642504156964,16.15865756538207,4,0,True,760.0,1.0
+sensor_drift,1,calibrated,DDM,"delayed, per engine",241,9.206642504156964,16.15865756538207,1,0,True,475.0,1.0
+sensor_drift,1,calibrated,ADWIN,"delayed, per engine",241,9.206642504156964,16.15865756538207,1,0,True,614.0,1.0
+sensor_drift,1,calibrated,PSI on residuals,none needed,241,9.206642504156964,16.15865756538207,133,0,True,58.0,0.5
+sensor_drift,1,library default,DDM,immediate,241,9.206642504156964,16.15865756538207,5,2,True,77.0,0.55
+sensor_drift,1,library default,ADWIN,immediate,241,9.206642504156964,16.15865756538207,14,2,True,78.0,0.55
+sensor_drift,1,library default,DDM,delayed,241,9.206642504156964,16.15865756538207,33,6,True,27.0,0.25
+sensor_drift,1,library default,ADWIN,delayed,241,9.206642504156964,16.15865756538207,65,8,True,13.0,0.2
+sensor_drift,1,library default,PSI,none needed,241,9.206642504156964,16.15865756538207,183,39,True,3.0,0.05
+sensor_drift,1,library default,DDM,"delayed, per engine",241,9.206642504156964,16.15865756538207,1,0,True,350.0,1.0
+sensor_drift,1,library default,ADWIN,"delayed, per engine",241,9.206642504156964,16.15865756538207,1,0,True,614.0,1.0
+sensor_drift,1,library default,PSI on residuals,none needed,241,9.206642504156964,16.15865756538207,132,0,True,63.0,0.5
+sensor_drift,2,calibrated,DDM,immediate,256,10.253249615843426,16.15865756538207,0,0,False,,
+sensor_drift,2,calibrated,ADWIN,immediate,256,10.253249615843426,16.15865756538207,3,0,True,127.0,0.75
+sensor_drift,2,calibrated,DDM,delayed,256,10.253249615843426,16.15865756538207,0,0,False,,
+sensor_drift,2,calibrated,ADWIN,delayed,256,10.253249615843426,16.15865756538207,24,2,True,7.0,0.05
+sensor_drift,2,calibrated,PSI,none needed,256,10.253249615843426,16.15865756538207,3,0,True,769.0,1.0
+sensor_drift,2,calibrated,DDM,"delayed, per engine",256,10.253249615843426,16.15865756538207,1,0,True,548.0,1.0
+sensor_drift,2,calibrated,ADWIN,"delayed, per engine",256,10.253249615843426,16.15865756538207,1,0,True,654.0,1.0
+sensor_drift,2,calibrated,PSI on residuals,none needed,256,10.253249615843426,16.15865756538207,135,0,True,58.0,0.45
+sensor_drift,2,library default,DDM,immediate,256,10.253249615843426,16.15865756538207,6,0,True,189.0,0.95
+sensor_drift,2,library default,ADWIN,immediate,256,10.253249615843426,16.15865756538207,14,3,True,95.0,0.6
+sensor_drift,2,library default,DDM,delayed,256,10.253249615843426,16.15865756538207,18,6,True,7.0,0.05
+sensor_drift,2,library default,ADWIN,delayed,256,10.253249615843426,16.15865756538207,68,8,True,7.0,0.05
+sensor_drift,2,library default,PSI,none needed,256,10.253249615843426,16.15865756538207,188,42,True,3.0,0.05
+sensor_drift,2,library default,DDM,"delayed, per engine",256,10.253249615843426,16.15865756538207,1,0,True,399.0,1.0
+sensor_drift,2,library default,ADWIN,"delayed, per engine",256,10.253249615843426,16.15865756538207,1,0,True,654.0,1.0
+sensor_drift,2,library default,PSI on residuals,none needed,256,10.253249615843426,16.15865756538207,134,0,True,63.0,0.45
+sensor_drift,3,calibrated,DDM,immediate,256,9.229469634897749,16.15865756538207,1,0,True,505.0,1.0
+sensor_drift,3,calibrated,ADWIN,immediate,256,9.229469634897749,16.15865756538207,3,0,True,127.0,0.6
+sensor_drift,3,calibrated,DDM,delayed,256,9.229469634897749,16.15865756538207,1,1,False,,
+sensor_drift,3,calibrated,ADWIN,delayed,256,9.229469634897749,16.15865756538207,26,3,True,22.0,0.25
+sensor_drift,3,calibrated,PSI,none needed,256,9.229469634897749,16.15865756538207,4,0,True,728.0,1.0
+sensor_drift,3,calibrated,DDM,"delayed, per engine",256,9.229469634897749,16.15865756538207,1,0,True,434.0,1.0
+sensor_drift,3,calibrated,ADWIN,"delayed, per engine",256,9.229469634897749,16.15865756538207,1,0,True,656.0,1.0
+sensor_drift,3,calibrated,PSI on residuals,none needed,256,9.229469634897749,16.15865756538207,138,0,True,48.0,0.45
+sensor_drift,3,library default,DDM,immediate,256,9.229469634897749,16.15865756538207,4,1,True,14.0,0.2
+sensor_drift,3,library default,ADWIN,immediate,256,9.229469634897749,16.15865756538207,11,3,True,127.0,0.6
+sensor_drift,3,library default,DDM,delayed,256,9.229469634897749,16.15865756538207,24,5,True,22.0,0.25
+sensor_drift,3,library default,ADWIN,delayed,256,9.229469634897749,16.15865756538207,65,11,True,15.0,0.2
+sensor_drift,3,library default,PSI,none needed,256,9.229469634897749,16.15865756538207,189,42,True,3.0,0.05
+sensor_drift,3,library default,DDM,"delayed, per engine",256,9.229469634897749,16.15865756538207,1,0,True,324.0,1.0
+sensor_drift,3,library default,ADWIN,"delayed, per engine",256,9.229469634897749,16.15865756538207,1,0,True,656.0,1.0
+sensor_drift,3,library default,PSI on residuals,none needed,256,9.229469634897749,16.15865756538207,137,0,True,53.0,0.45
+sensor_drift,4,calibrated,DDM,immediate,247,10.43856479845495,16.15865756538207,1,0,True,146.0,0.9
+sensor_drift,4,calibrated,ADWIN,immediate,247,10.43856479845495,16.15865756538207,4,1,True,168.0,0.95
+sensor_drift,4,calibrated,DDM,delayed,247,10.43856479845495,16.15865756538207,0,0,False,,
+sensor_drift,4,calibrated,ADWIN,delayed,247,10.43856479845495,16.15865756538207,28,1,True,134.0,0.9
+sensor_drift,4,calibrated,PSI,none needed,247,10.43856479845495,16.15865756538207,12,0,True,664.0,1.0
+sensor_drift,4,calibrated,DDM,"delayed, per engine",247,10.43856479845495,16.15865756538207,1,0,True,582.0,1.0
+sensor_drift,4,calibrated,ADWIN,"delayed, per engine",247,10.43856479845495,16.15865756538207,1,0,True,622.0,1.0
+sensor_drift,4,calibrated,PSI on residuals,none needed,247,10.43856479845495,16.15865756538207,134,0,True,52.0,0.45
+sensor_drift,4,library default,DDM,immediate,247,10.43856479845495,16.15865756538207,5,1,True,13.0,0.1
+sensor_drift,4,library default,ADWIN,immediate,247,10.43856479845495,16.15865756538207,14,1,True,8.0,0.1
+sensor_drift,4,library default,DDM,delayed,247,10.43856479845495,16.15865756538207,27,6,True,36.0,0.4
+sensor_drift,4,library default,ADWIN,delayed,247,10.43856479845495,16.15865756538207,71,7,True,10.0,0.1
+sensor_drift,4,library default,PSI,none needed,247,10.43856479845495,16.15865756538207,184,40,True,2.0,0.1
+sensor_drift,4,library default,DDM,"delayed, per engine",247,10.43856479845495,16.15865756538207,1,0,True,318.0,1.0
+sensor_drift,4,library default,ADWIN,"delayed, per engine",247,10.43856479845495,16.15865756538207,1,0,True,622.0,1.0
+sensor_drift,4,library default,PSI on residuals,none needed,247,10.43856479845495,16.15865756538207,133,0,True,57.0,0.45
+sensor_stuck,0,calibrated,DDM,immediate,241,11.181842278366561,10.295890452373172,0,0,False,,
+sensor_stuck,0,calibrated,ADWIN,immediate,241,11.181842278366561,10.295890452373172,2,0,True,366.0,1.0
+sensor_stuck,0,calibrated,DDM,delayed,241,11.181842278366561,10.295890452373172,1,1,False,,
+sensor_stuck,0,calibrated,ADWIN,delayed,241,11.181842278366561,10.295890452373172,21,3,True,7.0,0.1
+sensor_stuck,0,calibrated,PSI,none needed,241,11.181842278366561,10.295890452373172,68,0,True,298.0,1.0
+sensor_stuck,0,calibrated,DDM,"delayed, per engine",241,11.181842278366561,10.295890452373172,0,0,False,,
+sensor_stuck,0,calibrated,ADWIN,"delayed, per engine",241,11.181842278366561,10.295890452373172,0,0,False,,
+sensor_stuck,0,calibrated,PSI on residuals,none needed,241,11.181842278366561,10.295890452373172,131,0,True,48.0,0.6
+sensor_stuck,0,library default,DDM,immediate,241,11.181842278366561,10.295890452373172,5,2,True,188.0,1.0
+sensor_stuck,0,library default,ADWIN,immediate,241,11.181842278366561,10.295890452373172,13,3,True,110.0,0.95
+sensor_stuck,0,library default,DDM,delayed,241,11.181842278366561,10.295890452373172,16,4,True,20.0,0.3
+sensor_stuck,0,library default,ADWIN,delayed,241,11.181842278366561,10.295890452373172,57,10,True,20.0,0.3
+sensor_stuck,0,library default,PSI,none needed,241,11.181842278366561,10.295890452373172,179,39,True,3.0,0.05
+sensor_stuck,0,library default,DDM,"delayed, per engine",241,11.181842278366561,10.295890452373172,0,0,False,,
+sensor_stuck,0,library default,ADWIN,"delayed, per engine",241,11.181842278366561,10.295890452373172,0,0,False,,
+sensor_stuck,0,library default,PSI on residuals,none needed,241,11.181842278366561,10.295890452373172,130,0,True,53.0,0.65
+sensor_stuck,1,calibrated,DDM,immediate,241,9.206642504156964,10.295890452373172,0,0,False,,
+sensor_stuck,1,calibrated,ADWIN,immediate,241,9.206642504156964,10.295890452373172,2,0,True,174.0,0.95
+sensor_stuck,1,calibrated,DDM,delayed,241,9.206642504156964,10.295890452373172,3,3,False,,
+sensor_stuck,1,calibrated,ADWIN,delayed,241,9.206642504156964,10.295890452373172,20,4,True,27.0,0.25
+sensor_stuck,1,calibrated,PSI,none needed,241,9.206642504156964,10.295890452373172,61,0,True,253.0,1.0
+sensor_stuck,1,calibrated,DDM,"delayed, per engine",241,9.206642504156964,10.295890452373172,0,0,False,,
+sensor_stuck,1,calibrated,ADWIN,"delayed, per engine",241,9.206642504156964,10.295890452373172,0,0,False,,
+sensor_stuck,1,calibrated,PSI on residuals,none needed,241,9.206642504156964,10.295890452373172,129,0,True,58.0,0.5
+sensor_stuck,1,library default,DDM,immediate,241,9.206642504156964,10.295890452373172,6,2,True,211.0,1.0
+sensor_stuck,1,library default,ADWIN,immediate,241,9.206642504156964,10.295890452373172,9,2,True,174.0,0.95
+sensor_stuck,1,library default,DDM,delayed,241,9.206642504156964,10.295890452373172,28,6,True,27.0,0.25
+sensor_stuck,1,library default,ADWIN,delayed,241,9.206642504156964,10.295890452373172,61,8,True,13.0,0.2
+sensor_stuck,1,library default,PSI,none needed,241,9.206642504156964,10.295890452373172,183,39,True,3.0,0.05
+sensor_stuck,1,library default,DDM,"delayed, per engine",241,9.206642504156964,10.295890452373172,0,0,False,,
+sensor_stuck,1,library default,ADWIN,"delayed, per engine",241,9.206642504156964,10.295890452373172,0,0,False,,
+sensor_stuck,1,library default,PSI on residuals,none needed,241,9.206642504156964,10.295890452373172,120,0,True,68.0,0.5
+sensor_stuck,2,calibrated,DDM,immediate,256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,calibrated,ADWIN,immediate,256,10.253249615843426,10.295890452373172,1,0,True,63.0,0.45
+sensor_stuck,2,calibrated,DDM,delayed,256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,calibrated,ADWIN,delayed,256,10.253249615843426,10.295890452373172,20,2,True,7.0,0.05
+sensor_stuck,2,calibrated,PSI,none needed,256,10.253249615843426,10.295890452373172,61,0,True,228.0,1.0
+sensor_stuck,2,calibrated,DDM,"delayed, per engine",256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,calibrated,ADWIN,"delayed, per engine",256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,calibrated,PSI on residuals,none needed,256,10.253249615843426,10.295890452373172,134,0,True,63.0,0.45
+sensor_stuck,2,library default,DDM,immediate,256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,library default,ADWIN,immediate,256,10.253249615843426,10.295890452373172,12,3,True,63.0,0.45
+sensor_stuck,2,library default,DDM,delayed,256,10.253249615843426,10.295890452373172,21,6,True,7.0,0.05
+sensor_stuck,2,library default,ADWIN,delayed,256,10.253249615843426,10.295890452373172,57,8,True,7.0,0.05
+sensor_stuck,2,library default,PSI,none needed,256,10.253249615843426,10.295890452373172,188,42,True,3.0,0.05
+sensor_stuck,2,library default,DDM,"delayed, per engine",256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,library default,ADWIN,"delayed, per engine",256,10.253249615843426,10.295890452373172,0,0,False,,
+sensor_stuck,2,library default,PSI on residuals,none needed,256,10.253249615843426,10.295890452373172,131,0,True,78.0,0.55
+sensor_stuck,3,calibrated,DDM,immediate,256,9.229469634897749,10.295890452373172,0,0,False,,
+sensor_stuck,3,calibrated,ADWIN,immediate,256,9.229469634897749,10.295890452373172,1,0,True,703.0,1.0
+sensor_stuck,3,calibrated,DDM,delayed,256,9.229469634897749,10.295890452373172,1,1,False,,
+sensor_stuck,3,calibrated,ADWIN,delayed,256,9.229469634897749,10.295890452373172,14,3,True,22.0,0.25
+sensor_stuck,3,calibrated,PSI,none needed,256,9.229469634897749,10.295890452373172,69,0,True,208.0,1.0
+sensor_stuck,3,calibrated,DDM,"delayed, per engine",256,9.229469634897749,10.295890452373172,0,0,False,,
+sensor_stuck,3,calibrated,ADWIN,"delayed, per engine",256,9.229469634897749,10.295890452373172,0,0,False,,
+sensor_stuck,3,calibrated,PSI on residuals,none needed,256,9.229469634897749,10.295890452373172,130,0,True,78.0,0.5
+sensor_stuck,3,library default,DDM,immediate,256,9.229469634897749,10.295890452373172,8,1,True,14.0,0.2
+sensor_stuck,3,library default,ADWIN,immediate,256,9.229469634897749,10.295890452373172,12,3,True,63.0,0.45
+sensor_stuck,3,library default,DDM,delayed,256,9.229469634897749,10.295890452373172,18,5,True,22.0,0.25
+sensor_stuck,3,library default,ADWIN,delayed,256,9.229469634897749,10.295890452373172,58,11,True,15.0,0.2
+sensor_stuck,3,library default,PSI,none needed,256,9.229469634897749,10.295890452373172,189,42,True,3.0,0.05
+sensor_stuck,3,library default,DDM,"delayed, per engine",256,9.229469634897749,10.295890452373172,0,0,False,,
+sensor_stuck,3,library default,ADWIN,"delayed, per engine",256,9.229469634897749,10.295890452373172,0,0,False,,
+sensor_stuck,3,library default,PSI on residuals,none needed,256,9.229469634897749,10.295890452373172,117,0,True,153.0,0.95
+sensor_stuck,4,calibrated,DDM,immediate,247,10.43856479845495,10.295890452373172,0,0,False,,
+sensor_stuck,4,calibrated,ADWIN,immediate,247,10.43856479845495,10.295890452373172,3,1,True,648.0,1.0
+sensor_stuck,4,calibrated,DDM,delayed,247,10.43856479845495,10.295890452373172,0,0,False,,
+sensor_stuck,4,calibrated,ADWIN,delayed,247,10.43856479845495,10.295890452373172,13,1,True,134.0,0.9
+sensor_stuck,4,calibrated,PSI,none needed,247,10.43856479845495,10.295890452373172,67,0,True,222.0,1.0
+sensor_stuck,4,calibrated,DDM,"delayed, per engine",247,10.43856479845495,10.295890452373172,0,0,False,,
+sensor_stuck,4,calibrated,ADWIN,"delayed, per engine",247,10.43856479845495,10.295890452373172,0,0,False,,
+sensor_stuck,4,calibrated,PSI on residuals,none needed,247,10.43856479845495,10.295890452373172,132,0,True,62.0,0.45
+sensor_stuck,4,library default,DDM,immediate,247,10.43856479845495,10.295890452373172,3,1,True,14.0,0.15
+sensor_stuck,4,library default,ADWIN,immediate,247,10.43856479845495,10.295890452373172,11,1,True,8.0,0.1
+sensor_stuck,4,library default,DDM,delayed,247,10.43856479845495,10.295890452373172,19,6,True,36.0,0.4
+sensor_stuck,4,library default,ADWIN,delayed,247,10.43856479845495,10.295890452373172,53,7,True,10.0,0.1
+sensor_stuck,4,library default,PSI,none needed,247,10.43856479845495,10.295890452373172,184,40,True,2.0,0.1
+sensor_stuck,4,library default,DDM,"delayed, per engine",247,10.43856479845495,10.295890452373172,0,0,False,,
+sensor_stuck,4,library default,ADWIN,"delayed, per engine",247,10.43856479845495,10.295890452373172,0,0,False,,
+sensor_stuck,4,library default,PSI on residuals,none needed,247,10.43856479845495,10.295890452373172,129,0,True,77.0,0.7
+sensor_spikes,0,calibrated,DDM,immediate,265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,calibrated,ADWIN,immediate,265,11.115832688744115,11.28038753719611,2,0,True,534.0,1.0
+sensor_spikes,0,calibrated,DDM,delayed,265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,calibrated,ADWIN,delayed,265,11.115832688744115,11.28038753719611,18,4,True,16.0,0.15
+sensor_spikes,0,calibrated,PSI,none needed,265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,calibrated,DDM,"delayed, per engine",265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,calibrated,ADWIN,"delayed, per engine",265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,calibrated,PSI on residuals,none needed,265,11.115832688744115,11.28038753719611,124,0,True,84.0,0.85
+sensor_spikes,0,library default,DDM,immediate,265,11.115832688744115,11.28038753719611,6,2,True,117.0,0.95
+sensor_spikes,0,library default,ADWIN,immediate,265,11.115832688744115,11.28038753719611,12,2,True,54.0,0.65
+sensor_spikes,0,library default,DDM,delayed,265,11.115832688744115,11.28038753719611,16,5,True,95.0,0.95
+sensor_spikes,0,library default,ADWIN,delayed,265,11.115832688744115,11.28038753719611,59,12,True,17.0,0.15
+sensor_spikes,0,library default,PSI,none needed,265,11.115832688744115,11.28038753719611,184,44,True,4.0,0.1
+sensor_spikes,0,library default,DDM,"delayed, per engine",265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,library default,ADWIN,"delayed, per engine",265,11.115832688744115,11.28038753719611,0,0,False,,
+sensor_spikes,0,library default,PSI on residuals,none needed,265,11.115832688744115,11.28038753719611,114,0,True,89.0,0.9
+sensor_spikes,1,calibrated,DDM,immediate,230,9.265287981245104,11.330997476977734,0,0,False,,
+sensor_spikes,1,calibrated,ADWIN,immediate,230,9.265287981245104,11.330997476977734,2,0,True,185.0,1.0
+sensor_spikes,1,calibrated,DDM,delayed,230,9.265287981245104,11.330997476977734,1,1,False,,
+sensor_spikes,1,calibrated,ADWIN,delayed,230,9.265287981245104,11.330997476977734,15,3,True,69.0,0.55
+sensor_spikes,1,calibrated,PSI,none needed,230,9.265287981245104,11.330997476977734,0,0,False,,
+sensor_spikes,1,calibrated,DDM,"delayed, per engine",230,9.265287981245104,11.330997476977734,0,0,False,,
+sensor_spikes,1,calibrated,ADWIN,"delayed, per engine",230,9.265287981245104,11.330997476977734,0,0,False,,
+sensor_spikes,1,calibrated,PSI on residuals,none needed,230,9.265287981245104,11.330997476977734,122,0,True,89.0,0.65
+sensor_spikes,1,library default,DDM,immediate,230,9.265287981245104,11.330997476977734,7,1,True,110.0,0.85
+sensor_spikes,1,library default,ADWIN,immediate,230,9.265287981245104,11.330997476977734,9,0,True,121.0,0.85
+sensor_spikes,1,library default,DDM,delayed,230,9.265287981245104,11.330997476977734,19,7,True,69.0,0.55
+sensor_spikes,1,library default,ADWIN,delayed,230,9.265287981245104,11.330997476977734,53,9,True,6.0,0.1
+sensor_spikes,1,library default,PSI,none needed,230,9.265287981245104,11.330997476977734,180,37,True,4.0,0.1
+sensor_spikes,1,library default,DDM,"delayed, per engine",230,9.265287981245104,11.330997476977734,0,0,False,,
+sensor_spikes,1,library default,ADWIN,"delayed, per engine",230,9.265287981245104,11.330997476977734,0,0,False,,
+sensor_spikes,1,library default,PSI on residuals,none needed,230,9.265287981245104,11.330997476977734,110,0,True,129.0,0.85
+sensor_spikes,2,calibrated,DDM,immediate,270,10.157630938313142,11.32007100557043,1,1,False,,
+sensor_spikes,2,calibrated,ADWIN,immediate,270,10.157630938313142,11.32007100557043,4,1,True,145.0,0.8
+sensor_spikes,2,calibrated,DDM,delayed,270,10.157630938313142,11.32007100557043,0,0,False,,
+sensor_spikes,2,calibrated,ADWIN,delayed,270,10.157630938313142,11.32007100557043,12,1,True,9.0,0.1
+sensor_spikes,2,calibrated,PSI,none needed,270,10.157630938313142,11.32007100557043,0,0,False,,
+sensor_spikes,2,calibrated,DDM,"delayed, per engine",270,10.157630938313142,11.32007100557043,0,0,False,,
+sensor_spikes,2,calibrated,ADWIN,"delayed, per engine",270,10.157630938313142,11.32007100557043,0,0,False,,
+sensor_spikes,2,calibrated,PSI on residuals,none needed,270,10.157630938313142,11.32007100557043,119,0,True,134.0,0.75
+sensor_spikes,2,library default,DDM,immediate,270,10.157630938313142,11.32007100557043,6,2,True,104.0,0.6
+sensor_spikes,2,library default,ADWIN,immediate,270,10.157630938313142,11.32007100557043,11,3,True,113.0,0.7
+sensor_spikes,2,library default,DDM,delayed,270,10.157630938313142,11.32007100557043,12,4,True,8.0,0.1
+sensor_spikes,2,library default,ADWIN,delayed,270,10.157630938313142,11.32007100557043,59,8,True,3.0,0.05
+sensor_spikes,2,library default,PSI,none needed,270,10.157630938313142,11.32007100557043,191,45,True,4.0,0.1
+sensor_spikes,2,library default,DDM,"delayed, per engine",270,10.157630938313142,11.32007100557043,0,0,False,,
+sensor_spikes,2,library default,ADWIN,"delayed, per engine",270,10.157630938313142,11.32007100557043,0,0,False,,
+sensor_spikes,2,library default,PSI on residuals,none needed,270,10.157630938313142,11.32007100557043,102,0,True,189.0,0.95
+sensor_spikes,3,calibrated,DDM,immediate,243,9.47704635416578,11.458483794365854,0,0,False,,
+sensor_spikes,3,calibrated,ADWIN,immediate,243,9.47704635416578,11.458483794365854,2,1,True,620.0,1.0
+sensor_spikes,3,calibrated,DDM,delayed,243,9.47704635416578,11.458483794365854,1,1,False,,
+sensor_spikes,3,calibrated,ADWIN,delayed,243,9.47704635416578,11.458483794365854,21,3,True,20.0,0.25
+sensor_spikes,3,calibrated,PSI,none needed,243,9.47704635416578,11.458483794365854,0,0,False,,
+sensor_spikes,3,calibrated,DDM,"delayed, per engine",243,9.47704635416578,11.458483794365854,0,0,False,,
+sensor_spikes,3,calibrated,ADWIN,"delayed, per engine",243,9.47704635416578,11.458483794365854,0,0,False,,
+sensor_spikes,3,calibrated,PSI on residuals,none needed,243,9.47704635416578,11.458483794365854,119,0,True,136.0,0.75
+sensor_spikes,3,library default,DDM,immediate,243,9.47704635416578,11.458483794365854,6,0,True,158.0,1.0
+sensor_spikes,3,library default,ADWIN,immediate,243,9.47704635416578,11.458483794365854,11,1,True,44.0,0.35
+sensor_spikes,3,library default,DDM,delayed,243,9.47704635416578,11.458483794365854,19,5,True,21.0,0.3
+sensor_spikes,3,library default,ADWIN,delayed,243,9.47704635416578,11.458483794365854,54,7,True,20.0,0.25
+sensor_spikes,3,library default,PSI,none needed,243,9.47704635416578,11.458483794365854,185,39,True,1.0,0.15
+sensor_spikes,3,library default,DDM,"delayed, per engine",243,9.47704635416578,11.458483794365854,0,0,False,,
+sensor_spikes,3,library default,ADWIN,"delayed, per engine",243,9.47704635416578,11.458483794365854,0,0,False,,
+sensor_spikes,3,library default,PSI on residuals,none needed,243,9.47704635416578,11.458483794365854,106,0,True,151.0,0.95
+sensor_spikes,4,calibrated,DDM,immediate,248,10.286502367145761,11.384413987125924,0,0,False,,
+sensor_spikes,4,calibrated,ADWIN,immediate,248,10.286502367145761,11.384413987125924,1,0,True,839.0,1.0
+sensor_spikes,4,calibrated,DDM,delayed,248,10.286502367145761,11.384413987125924,1,1,False,,
+sensor_spikes,4,calibrated,ADWIN,delayed,248,10.286502367145761,11.384413987125924,20,0,True,95.0,0.85
+sensor_spikes,4,calibrated,PSI,none needed,248,10.286502367145761,11.384413987125924,0,0,False,,
+sensor_spikes,4,calibrated,DDM,"delayed, per engine",248,10.286502367145761,11.384413987125924,0,0,False,,
+sensor_spikes,4,calibrated,ADWIN,"delayed, per engine",248,10.286502367145761,11.384413987125924,0,0,False,,
+sensor_spikes,4,calibrated,PSI on residuals,none needed,248,10.286502367145761,11.384413987125924,124,0,True,81.0,0.7
+sensor_spikes,4,library default,DDM,immediate,248,10.286502367145761,11.384413987125924,5,3,True,8.0,0.15
+sensor_spikes,4,library default,ADWIN,immediate,248,10.286502367145761,11.384413987125924,10,1,True,7.0,0.15
+sensor_spikes,4,library default,DDM,delayed,248,10.286502367145761,11.384413987125924,24,3,True,95.0,0.85
+sensor_spikes,4,library default,ADWIN,delayed,248,10.286502367145761,11.384413987125924,50,4,True,9.0,0.2
+sensor_spikes,4,library default,PSI,none needed,248,10.286502367145761,11.384413987125924,183,40,True,1.0,0.1
+sensor_spikes,4,library default,DDM,"delayed, per engine",248,10.286502367145761,11.384413987125924,0,0,False,,
+sensor_spikes,4,library default,ADWIN,"delayed, per engine",248,10.286502367145761,11.384413987125924,0,0,False,,
+sensor_spikes,4,library default,PSI on residuals,none needed,248,10.286502367145761,11.384413987125924,103,0,True,96.0,0.85

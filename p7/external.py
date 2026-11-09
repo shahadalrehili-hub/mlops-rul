@@ -51,7 +51,7 @@ class Fela:
 def acceptance(data_dir, fela, out):
     out.mkdir(parents=True, exist_ok=True)
     res = {}
-    for fd in ("FD001", "FD002", "FD003"):
+    for fd in ("FD001", "FD002", "FD003", "FD004"):
         tr, te, rul = D.load(data_dir, fd); _, te = D.add_rul(tr, te, rul)
         W = fela._windows(te); last = (te.groupby("unit").cycle.transform("max") == te.cycle).to_numpy()
         raw = fela.predict_windows(W[last]) / C.RUL_CAP; p = raw * C.RUL_CAP
@@ -63,6 +63,6 @@ def acceptance(data_dir, fela, out):
     res["reproduced"] = bool(abs(res["FD001"]["rmse"] - PUBLISHED["FD001_rmse"]) < 0.05
                              and abs(res["FD001"]["nasa"] - PUBLISHED["FD001_score"]) < 1)
     res["defect"] = "model card says the output is remaining cycles; raw output is RUL/125 (range 0-1), multiplied by 125 here"
-    res["note"] = "FD002 and FD003 scored with the FD001 head, unchanged, as for our own models"
+    res["note"] = "FD002, FD003 and FD004 scored with the FD001 head, unchanged, as for our own models"
     (out / "fela_acceptance.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
