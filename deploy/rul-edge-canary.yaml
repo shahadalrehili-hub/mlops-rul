@@ -1,0 +1,38 @@
+# Edge inference service on the canary node (label track=canary, i.e. edge3).
+# Apply on the cloud node: kubectl apply -f rul-edge-canary.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rul-edge-canary
+  labels:
+    app: rul-edge
+    track: canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rul-edge
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: rul-edge
+        track: canary
+    spec:
+      nodeSelector:
+        track: canary
+      hostNetwork: true            # metrics reachable at <node IP>:8000
+      containers:
+        - name: rul-edge
+          image: 192.168.64.1:5002/rul-edge:v3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: EDGE_NAME      # serves the engine group named after its node
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MQTT_BROKER
+              value: "192.168.64.1"
+          ports:
+            - containerPort: 8000
+              name: metrics

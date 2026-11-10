@@ -45,6 +45,16 @@ services:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     restart: unless-stopped
 
+  registry:
+    image: registry:2.8.3
+    container_name: registry
+    ports:
+      - "5002:5000"
+    volumes:
+      - registry-data:/var/lib/registry
+    restart: unless-stopped
+
 volumes:
   prometheus-data:
   grafana-data:
+  registry-data:
