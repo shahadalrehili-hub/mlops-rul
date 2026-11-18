@@ -12,6 +12,7 @@ For every message there (topic engines/<edge>/<engine_id>):
 import argparse
 import json
 import os
+from pathlib import Path
 
 import mlflow
 import paho.mqtt.client as mqtt
@@ -33,8 +34,10 @@ def main():
 
     mlflow.set_tracking_uri(a.tracking_uri)  # only used when --model is a models:/ address
     notebook, predictor = Notebook(), Predictor(a.model)
-    board.open_board(a.board_port)
-    print(f"{a.edge}: model loaded from {a.model}; board open on port {a.board_port}", flush=True)
+    version_file = Path(a.model) / "VERSION"  # written by edge.fetch_model; absent for models:/ addresses
+    version = int(version_file.read_text()) if version_file.exists() else None
+    board.open_board(a.board_port, version)
+    print(f"{a.edge}: model v{version or '?'} loaded from {a.model}; board open on port {a.board_port}", flush=True)
 
     def on_connect(client, userdata, flags, reason_code, properties):
         print(f"Connected to the broker at {a.broker}; listening on {topic}", flush=True)

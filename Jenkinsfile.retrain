@@ -1,5 +1,6 @@
 // Retraining pipeline: runs when a RETRAIN event arrives (by hand for now: Build with Parameters).
 // Job "retrain" in Jenkins, Script Path: Jenkinsfile.retrain
+// Retrain -> register -> gate -> build the edge image -> canary on edge3 (rolled back if it fails).
 pipeline {
     agent any
 
@@ -12,6 +13,11 @@ pipeline {
         PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
         DATA_DIR            = "${env.HOME}/mlops-data/raw"
         MLFLOW_TRACKING_URI = 'http://localhost:5001'
+        PATH                = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"   // docker, kubectl
+        KUBECONFIG          = "${env.HOME}/.kube/k3s.yaml"
+        REGISTRY_PUSH       = 'localhost:5002'      // the image registry as seen from this Mac
+        REGISTRY_PULL       = '192.168.64.1:5002'   // the same registry as seen from the edges
+        CANARY_BOARD        = 'http://192.168.64.8:8000/metrics'
     }
 
     stages {
@@ -52,6 +58,47 @@ pipeline {
                     . .venv/bin/activate
                     python -m mlops.promote --candidate "$(cat build/model/registered_version)" --new-data "$NEW_DATA"
                 '''
+            }
+        }
+
+        stage('Build edge image') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m edge.fetch_model
+                    VERSION=$(cat build/edge-model/VERSION)
+                    docker build -f edge/Dockerfile -t "$REGISTRY_PUSH/rul-edge:v$VERSION" .
+                    docker push "$REGISTRY_PUSH/rul-edge:v$VERSION"
+                '''
+            }
+        }
+
+        stage('Canary on edge3') {
+            steps {
+                sh '''
+                    VERSION=$(cat build/edge-model/VERSION)
+                    kubectl set image deployment/rul-edge-canary rul-edge="$REGISTRY_PULL/rul-edge:v$VERSION"
+                    kubectl rollout status deployment/rul-edge-canary --timeout=180s
+
+                    for i in $(seq 1 24); do
+                        if curl -fs "$CANARY_BOARD" | grep -q "^edge_model_version $VERSION.0$"; then
+                            echo "edge3 serves model v$VERSION"
+                            exit 0
+                        fi
+                        sleep 5
+                    done
+                    echo "edge3 does not report model v$VERSION after 2 minutes"
+                    exit 1
+                '''
+            }
+            post {
+                failure {
+                    sh '''
+                        . .venv/bin/activate
+                        kubectl rollout undo deployment/rul-edge-canary
+                        python -m mlops.promote --rollback
+                    '''
+                }
             }
         }
     }
