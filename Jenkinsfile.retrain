@@ -95,7 +95,7 @@ pipeline {
                 failure {
                     sh '''
                         . .venv/bin/activate
-                        kubectl rollout undo deployment/rul-edge-canary
+                        kubectl rollout undo deployment/rul-edge-canary || echo "could not undo edge3; it may still run the old version"
                         python -m mlops.promote --rollback
                     '''
                 }
