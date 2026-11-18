@@ -9,6 +9,8 @@ metadata:
     track: canary
 spec:
   replicas: 1
+  strategy:
+    type: Recreate                 # host network: the old pod must free port 8000 first
   selector:
     matchLabels:
       app: rul-edge
