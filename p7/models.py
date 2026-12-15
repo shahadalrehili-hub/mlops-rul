@@ -1,22 +1,28 @@
-"""Two base-model candidates on the same windows and the same engine-level split.
-
-LightGBM : tabular, on the 6 window statistics per sensor (84 features for FD001)
-LSTM     : sequence model on the raw 30 x 14 window
-Both use early stopping on the validation engines. Unlike compare_models.py, the LSTM gets a fair
-setup: target scaled to [0, 1], up to 150 epochs, learning-rate schedule and gradient clipping.
-"""
+import json
 import time
+from pathlib import Path
+
+import joblib
 import numpy as np
 from sklearn.model_selection import GroupShuffleSplit
 from . import config as C, data as D
+
+CV_FOLDS = 5
+VAL_CUTS = 20
+PHASES = [(">125", 126, np.inf), ("76-125", 76, 125), ("31-75", 31, 75), ("0-30", 0, 30)]
 
 
 def rmse(y, p):
     return float(np.sqrt(np.mean((p - y) ** 2)))
 
 
+def r2(y, p):
+    y = np.asarray(y, dtype=float)
+    return float(1 - np.sum((y - p) ** 2) / np.sum((y - y.mean()) ** 2))
+
+
 def nasa_score(y, p):
-    d = p - y   # late predictions (d > 0) cost more
+    d = p - y
     return float(np.sum(np.where(d < 0, np.exp(-d / 13) - 1, np.exp(d / 10) - 1)))
 
 
@@ -25,83 +31,116 @@ def split(groups, seed):
     return next(gss.split(groups, groups, groups))
 
 
-def leak_free_pipeline(train, seed, alpha):
-    """Preprocessing fitted on this seed's TRAINING engines only, so the validation engines play no part in
-    sensor selection or the scaling statistics. The split is the one train_one() will use for this seed
-    (GroupShuffleSplit picks engines from the unique engine ids and the seed only)."""
+def leak_free_pipeline(train, seed, alpha, cycle=C.USE_CYCLE):
     full = train.groupby("unit").cumcount().to_numpy() >= C.WINDOW - 1
     g = train.unit.to_numpy()[full]
     _, va = split(g, seed)
-    return D.Pipeline(train[~train.unit.isin(np.unique(g[va]))], alpha=alpha)
+    val_units = np.unique(g[va])
+    return D.Pipeline(train[~train.unit.isin(val_units)], alpha=alpha, cycle=cycle)
 
 
-CV_FOLDS = 5
+def truncated_points(y, g, va, seed, cuts=VAL_CUTS):
+    rng = np.random.default_rng(1000 + seed)
+    out = []
+    for u in np.unique(g[va]):
+        rows = va[(g[va] == u) & (y[va] > 0)]
+        out.append(rng.choice(rows, min(cuts, len(rows)), replace=False))
+    return np.sort(np.concatenate(out))
 
 
-def deploy_lgbm(train, alpha, seed=0, folds=CV_FOLDS):
-    """The recipe the retraining pipeline runs every time (and that produced model v1):
-      1. k-fold cross-validation BY ENGINE: k rounds, each holds out 1/k of the engines; preprocessing is fitted
-         on the other engines only; LightGBM uses early stopping on the held-out engines; the held-out engines
-         are scored test-like (cut at random flights). The mean of the k scores is the number the deployment
-         gate uses: every engine is scored once, so it does not hinge on one random choice of 20 engines.
-      2. final model on ALL engines (preprocessing on all of them), with the mean number of trees from step 1.
-    Returns (final model, its pipeline, cv summary dict, out-of-fold |error| for the DDM threshold)."""
-    units = np.array(sorted(train.unit.unique())); perm = np.random.default_rng(seed).permutation(units)
+def train_one(cls, X, y, g, seed):
+    tr, va = split(g, seed)
+    t0 = time.time()
+    m = cls().fit(X[tr], y[tr], X[va], y[va], seed)
+    m.train_seconds = time.time() - t0
+    m.val_rmse_all = rmse(y[va], m.predict(X[va]))
+    cut = truncated_points(y, g, va, seed)
+    m.val_rmse = rmse(y[cut], m.predict(X[cut]))
+    m.val_idx = va
+    return m
+
+
+def evaluate(model, X, y_true):
+    p = model.predict(X)
+    yc = np.minimum(y_true, C.RUL_CAP)
+    scores = dict(rmse=rmse(yc, p), mae=float(np.mean(np.abs(p - yc))), nasa=nasa_score(yc, p),
+                  r2=r2(yc, p), rmse_uncapped=rmse(y_true, p))
+    return scores, p
+
+
+def error_by_phase(p, y_true):
+    yc = np.minimum(y_true, C.RUL_CAP)
+    out = []
+    for name, lo, hi in PHASES:
+        k = (y_true >= lo) & (y_true <= hi)
+        if not k.any():
+            out.append(dict(phase=name, engines=0, rmse=np.nan, mae=np.nan, bias=np.nan))
+            continue
+        e = p[k] - yc[k]
+        out.append(dict(phase=name, engines=int(k.sum()), rmse=rmse(yc[k], p[k]),
+                        mae=float(np.mean(np.abs(e))), bias=float(np.mean(e))))
+    return out
+
+
+def deploy(cls, train, alpha, seed=0, folds=CV_FOLDS, cycle=C.USE_CYCLE):
+    units = np.array(sorted(train.unit.unique()))
+    perm = np.random.default_rng(seed).permutation(units)
     fold_of = {u: i % folds for i, u in enumerate(perm)}
     scores, trees, oof = [], [], []
     for k in range(folds):
         held = [u for u in units if fold_of[u] == k]
-        pipe_k = D.Pipeline(train[~train.unit.isin(held)], alpha=alpha)
+        pipe_k = D.Pipeline(train[~train.unit.isin(held)], alpha=alpha, cycle=cycle)
         X, y, g = D.training_set(pipe_k, train)
-        va = np.where(np.isin(g, held))[0]; tr = np.where(~np.isin(g, held))[0]
-        m = LGBM().fit(X[tr], y[tr], X[va], y[va], seed)
+        va = np.where(np.isin(g, held))[0]
+        tr = np.where(~np.isin(g, held))[0]
+        m = cls().fit(X[tr], y[tr], X[va], y[va], seed)
         cut = truncated_points(y, g, va, seed + k)
-        scores.append(rmse(y[cut], m.predict(X[cut]))); trees.append(int(m.m.booster_.best_iteration or m.m.n_estimators))
+        scores.append(rmse(y[cut], m.predict(X[cut])))
+        trees.append(m.n_trees())
         oof.append(np.abs(m.predict(X[va]) - y[va]))
+
     n_trees = int(round(np.mean(trees)))
-    pipe = D.Pipeline(train, alpha=alpha)
+    pipe = D.Pipeline(train, alpha=alpha, cycle=cycle)
     X, y, _ = D.training_set(pipe, train)
-    t0 = time.time(); final = LGBM().fit_fixed(X, y, n_trees, seed); final.train_seconds = time.time() - t0
-    cv = dict(folds=folds, cv_rmse_mean=float(np.mean(scores)), cv_rmse_sd=float(np.std(scores, ddof=1)),
-              cv_rmse_per_fold=[round(float(s), 3) for s in scores], trees_per_fold=trees, n_trees=n_trees,
-              trained_on="all %d training engines" % len(units))
+    t0 = time.time()
+    final = cls().fit_fixed(X, y, n_trees, seed)
+    final.train_seconds = time.time() - t0
+
+    cv = dict(model=cls.name, folds=folds, cv_rmse_mean=float(np.mean(scores)),
+              cv_rmse_sd=float(np.std(scores, ddof=1)), cv_rmse_per_fold=[round(float(s), 3) for s in scores],
+              trees_per_fold=trees, n_trees=n_trees, trained_on="all %d training engines" % len(units))
     return final, pipe, cv, np.concatenate(oof)
 
 
-PHASES = [(">125", 126, np.inf), ("76-125", 76, 125), ("31-75", 31, 75), ("0-30", 0, 30)]
-
-
-def error_by_phase(p, y_true):
-    """Test error split by the engine's TRUE remaining life (uncapped) at the scored flight.
-    Error is against the capped truth, as in evaluate(); bias > 0 means the model says more life is left."""
-    yc = np.minimum(y_true, C.RUL_CAP); out = []
-    for name, lo, hi in PHASES:
-        k = (y_true >= lo) & (y_true <= hi); e = p[k] - yc[k]
-        out.append(dict(phase=name, engines=int(k.sum()), rmse=rmse(yc[k], p[k]) if k.any() else np.nan,
-                        mae=float(np.mean(np.abs(e))) if k.any() else np.nan, bias=float(np.mean(e)) if k.any() else np.nan))
-    return out
+def deploy_lgbm(train, alpha, seed=0, folds=CV_FOLDS, cycle=C.USE_CYCLE):
+    return deploy(LGBM, train, alpha, seed, folds, cycle)
 
 
 class LGBM:
     name = "LightGBM"
+    ext = ".txt"
+
+    def _model(self, n_trees, seed):
+        import lightgbm as lgb
+        return lgb.LGBMRegressor(n_estimators=int(n_trees), learning_rate=0.03, num_leaves=31, subsample=0.8,
+                                 subsample_freq=1, colsample_bytree=0.8, random_state=seed, verbose=-1)
 
     def fit(self, Xtr, ytr, Xva, yva, seed):
         import lightgbm as lgb
-        self.m = lgb.LGBMRegressor(n_estimators=2000, learning_rate=0.03, num_leaves=31, subsample=0.8, subsample_freq=1,
-                                   colsample_bytree=0.8, random_state=seed, verbose=-1)
+        self.m = self._model(2000, seed)
         self.m.fit(D.window_features(Xtr), ytr, eval_set=[(D.window_features(Xva), yva)],
                    callbacks=[lgb.early_stopping(50, verbose=False)])
         self.history = None
         return self
 
     def fit_fixed(self, X, y, n_trees, seed):
-        """Fit with a fixed number of trees and no early stopping (used when no engines are held out)."""
-        import lightgbm as lgb
-        self.m = lgb.LGBMRegressor(n_estimators=int(n_trees), learning_rate=0.03, num_leaves=31, subsample=0.8, subsample_freq=1,
-                                   colsample_bytree=0.8, random_state=seed, verbose=-1)
+        self.m = self._model(n_trees, seed)
         self.m.fit(D.window_features(X), y)
         self.history = None
         return self
+
+    def n_trees(self):
+        return int(self.m.booster_.best_iteration or self.m.n_estimators)
 
     def predict(self, X):
         return np.clip(self.m.predict(D.window_features(X)), 0, None)
@@ -110,12 +149,48 @@ class LGBM:
         self.m.booster_.save_model(str(path.with_suffix(".txt")))
 
 
+class XGB:
+    name = "XGBoost"
+    ext = ".json"
+
+    def _model(self, n_trees, seed, early_stop=None):
+        import xgboost as xgb
+        return xgb.XGBRegressor(n_estimators=int(n_trees), learning_rate=0.03, max_depth=6, subsample=0.8,
+                                colsample_bytree=0.8, tree_method="hist", random_state=seed,
+                                early_stopping_rounds=early_stop, verbosity=0)
+
+    def fit(self, Xtr, ytr, Xva, yva, seed):
+        self.m = self._model(2000, seed, early_stop=50)
+        self.m.fit(D.window_features(Xtr), ytr, eval_set=[(D.window_features(Xva), yva)], verbose=False)
+        self.history = None
+        return self
+
+    def fit_fixed(self, X, y, n_trees, seed):
+        self.m = self._model(n_trees, seed)
+        self.m.fit(D.window_features(X), y, verbose=False)
+        self.history = None
+        return self
+
+    def n_trees(self):
+        best = getattr(self.m, "best_iteration", None)
+        return int(best) + 1 if best is not None else int(self.m.n_estimators)
+
+    def predict(self, X):
+        return np.clip(self.m.predict(D.window_features(X)), 0, None)
+
+    def save(self, path):
+        self.m.save_model(str(path.with_suffix(".json")))
+
+
 class LSTM:
     name = "LSTM"
+    ext = ".pt"
 
     def fit(self, Xtr, ytr, Xva, yva, seed, max_epochs=150, patience=15):
-        import torch, torch.nn as nn
-        torch.manual_seed(seed); np.random.seed(seed)
+        import torch
+        import torch.nn as nn
+        torch.manual_seed(seed)
+        np.random.seed(seed)
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         f = Xtr.shape[2]
 
@@ -131,7 +206,10 @@ class LSTM:
         self.net = Net().to(self.dev)
         opt = torch.optim.Adam(self.net.parameters(), lr=1e-3, weight_decay=1e-5)
         sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, factor=0.5, patience=5)
-        T = lambda a: torch.tensor(a, dtype=torch.float32, device=self.dev)
+
+        def T(a):
+            return torch.tensor(a, dtype=torch.float32, device=self.dev)
+
         Xt, yt, Xv, yv = T(Xtr), T(ytr / C.RUL_CAP), T(Xva), T(yva / C.RUL_CAP)
         g = torch.Generator(device="cpu").manual_seed(seed)
         best, state, wait, self.history = 1e9, None, 0, []
@@ -146,7 +224,8 @@ class LSTM:
             self.net.eval()
             with torch.no_grad():
                 v = float(((self.net(Xv) - yv) ** 2).mean().sqrt()) * C.RUL_CAP
-            self.history.append(v); sched.step(v)
+            self.history.append(v)
+            sched.step(v)
             if v < best - 1e-3:
                 best, wait = v, 0
                 state = {k: x.detach().clone() for k, x in self.net.state_dict().items()}
@@ -159,10 +238,12 @@ class LSTM:
 
     def predict(self, X, batch=4096):
         import torch
-        self.net.eval(); out = []
+        self.net.eval()
+        out = []
         with torch.no_grad():
             for i in range(0, len(X), batch):
-                out.append(self.net(torch.tensor(X[i:i + batch], dtype=torch.float32, device=self.dev)).cpu().numpy())
+                xb = torch.tensor(X[i:i + batch], dtype=torch.float32, device=self.dev)
+                out.append(self.net(xb).cpu().numpy())
         return np.clip(np.concatenate(out) * C.RUL_CAP, 0, None)
 
     def save(self, path):
@@ -170,41 +251,52 @@ class LSTM:
         torch.save(self.net.state_dict(), path.with_suffix(".pt"))
 
 
-def evaluate(model, X, y_true):
-    p = model.predict(X); yc = np.minimum(y_true, C.RUL_CAP)
-    return dict(rmse=rmse(yc, p), mae=float(np.mean(np.abs(p - yc))), nasa=nasa_score(yc, p),
-                rmse_uncapped=rmse(y_true, p)), p
+TREE_MODELS = {LGBM.name: LGBM, XGB.name: XGB}
+DEPLOYED_INFO = "deployed.json"
+
+
+def save_deployed(model, pipe, folder):
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("deployed_model.*"):
+        old.unlink()
+    model.save(folder / "deployed_model")
+    joblib.dump(pipe, folder / "pipeline_FD001.joblib")
+    info = dict(model=model.name, file="deployed_model" + model.ext, pipeline="pipeline_FD001.joblib")
+    (folder / DEPLOYED_INFO).write_text(json.dumps(info, indent=2), encoding="utf-8")
+
+
+class Deployed:
+    def __init__(self, folder):
+        folder = Path(folder)
+        info = json.loads((folder / DEPLOYED_INFO).read_text(encoding="utf-8"))
+        self.name = info["model"]
+        self.pipe = joblib.load(folder / info["pipeline"])
+        path = str(folder / info["file"])
+        if self.name == "LightGBM":
+            import lightgbm as lgb
+            self.m = lgb.Booster(model_file=path)
+        elif self.name == "XGBoost":
+            import xgboost as xgb
+            self.m = xgb.XGBRegressor()
+            self.m.load_model(path)
+        else:
+            raise ValueError(f"loading a deployed {self.name} model is not supported")
+
+    def predict(self, W):
+        return np.clip(self.m.predict(D.window_features(W)), 0, None)
+
+    def predict_df(self, df):
+        return self.predict(self.pipe.transform(df)[0])
+
+
+def load_deployed(folder):
+    return Deployed(folder)
 
 
 class OnPipeline:
-    """Our trained model + its own preprocessing, so the monitors can use a differently smoothed view."""
     def __init__(self, model, pipe, name):
         self.m, self.pipe, self.name = model, pipe, name
 
     def predict_df(self, df):
         return self.m.predict(self.pipe.transform(df)[0])
-
-
-VAL_CUTS = 20   # cut points per validation engine
-
-
-def truncated_points(y, g, va, seed, cuts=VAL_CUTS):
-    """Validation that mimics the NASA test protocol: each validation engine is cut at random flights
-    (as the test engines were) and scored only at the cut, i.e. one prediction per cut, not every flight."""
-    rng = np.random.default_rng(1000 + seed); out = []
-    for u in np.unique(g[va]):
-        rows = va[(g[va] == u) & (y[va] > 0)]                 # windows ending before failure
-        out.append(rng.choice(rows, min(cuts, len(rows)), replace=False))
-    return np.sort(np.concatenate(out))
-
-
-def train_one(cls, X, y, g, seed):
-    tr, va = split(g, seed)
-    t0 = time.time()
-    m = cls().fit(X[tr], y[tr], X[va], y[va], seed)           # early stopping on all validation windows
-    m.train_seconds = time.time() - t0
-    m.val_rmse_all = rmse(y[va], m.predict(X[va]))           # every flight of the validation engines
-    cut = truncated_points(y, g, va, seed)
-    m.val_rmse = rmse(y[cut], m.predict(X[cut]))              # test-like: used to choose
-    m.val_idx = va
-    return m

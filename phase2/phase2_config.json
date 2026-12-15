@@ -1,0 +1,279 @@
+{
+  "frozen": "2026-12-01",
+  "protocol": {
+    "doc": "Phase 2 Experimental Protocol",
+    "rev": 10,
+    "text_sha256": "44b7aee5173494335ca84018de3bf702ccda5cd7db74e3744a2d22e23ff44af3"
+  },
+  "reference": {
+    "sensors": "14 non-constant FD001 sensors",
+    "ema_alpha_monitor": 0.3,
+    "ema_alpha_model": 0.1,
+    "model": {
+      "type": "LightGBM",
+      "window": 30,
+      "features": 90,
+      "rul_cap": 125
+    },
+    "monitor": {
+      "q": 2,
+      "tukey_c": 4.685,
+      "tukey_iters": 10,
+      "cusum_k": 0.5,
+      "limit": "95th percentile of 5-fold cross-fitted held-out maxima",
+      "frozen_run": 20
+    },
+    "decision": {
+      "K": 3,
+      "H": 20,
+      "theta": 0.5,
+      "R_rule": "max(3, 1 + largest similar group on calibration streams)",
+      "agreement": "per engine ID, historical"
+    },
+    "psi": {
+      "bins": 10,
+      "window_rows": 1000,
+      "every_rows": 100,
+      "limit": "1.1 x calibration maximum"
+    },
+    "stream": {
+      "fleet_slots": 20,
+      "engines_before": 60,
+      "engines_after": 100
+    },
+    "faults": {
+      "drift": "+3 SD linear over 100 flights",
+      "stuck": "value at onset",
+      "spikes": "+6 SD on 5% of flights",
+      "onset": "uniform from flight min(30, n//2) to n-40"
+    },
+    "seeds": {
+      "test": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "calibration": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "halves": [
+        "A",
+        "B"
+      ],
+      "swapped": true
+    }
+  },
+  "uncertainty": {
+    "levels_B_C": "cluster bootstrap over source engines within half, 2000 resamples, 95%",
+    "collapsed": "no interval; report count and number of distinct source engines",
+    "level_A": "counts per half",
+    "comparisons": "paired"
+  },
+  "experiments": {
+    "E1": {
+      "staggered": {
+        "m": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "N": [
+          1,
+          2,
+          3,
+          5,
+          10,
+          30,
+          100
+        ],
+        "type": [
+          "drift",
+          "stuck"
+        ],
+        "runs_per_cell": 10
+      },
+      "synchronous": {
+        "m": [
+          3,
+          4,
+          5
+        ],
+        "N": [
+          2,
+          3,
+          5
+        ],
+        "type": [
+          "drift",
+          "stuck"
+        ],
+        "runs_per_cell": 10,
+        "eligibility": "in service at s*, >=30 flights flown, >=40 left",
+        "infeasible": "record, do not replace"
+      },
+      "priority_if_cut": {
+        "m": [
+          3,
+          4,
+          5
+        ],
+        "N": [
+          2,
+          3,
+          5
+        ]
+      }
+    },
+    "E2": {
+      "H": 0,
+      "frozen_run": 20
+    },
+    "E3": {
+      "configs": [
+        {
+          "theta": 0.5,
+          "R": "calibrated"
+        },
+        {
+          "theta": 0,
+          "R": "fixed at reference"
+        },
+        {
+          "theta": 0,
+          "R": "recalibrated"
+        }
+      ],
+      "extra_E1_cells": {
+        "m": [
+          4,
+          6
+        ],
+        "N": [
+          3,
+          5,
+          10
+        ]
+      }
+    },
+    "E4": {
+      "tukey_iters": 0,
+      "L": [
+        "recalibrated",
+        "reference"
+      ],
+      "unit_tests": [
+        "frozen mask active",
+        "principal directions identical"
+      ]
+    },
+    "E5": {
+      "dataset": "Sensor-FDI-Bench v1.1.0",
+      "doi": "10.5281/zenodo.20053482",
+      "md5": "596b0909774d4926bd609f67f8b320ab",
+      "subsets": [
+        "DS03",
+        "DS04"
+      ]
+    },
+    "E6": {
+      "order": [
+        "B",
+        "A"
+      ],
+      "margin_primary": 0.05,
+      "margin_secondary": 0.1,
+      "bound": "one-sided 95% upper, cluster bootstrap 2000",
+      "shift_tests": {
+        "primary": "logistic C2ST, 5-fold GroupKFold by engine, AUC lower bound > 0.5",
+        "secondary": "MMD2 RBF median bandwidth, per-engine means, 1000 engine permutations, alpha 0.05",
+        "also": "fleet PSI"
+      },
+      "A_score": "mean first-PC projection over first 30 flights, sign: largest loading positive, top third"
+    },
+    "E7": {
+      "percentile": [
+        90,
+        95,
+        99
+      ],
+      "q": [
+        2,
+        3,
+        4
+      ],
+      "process_changes": [
+        "FD002",
+        "FD003",
+        "FD004"
+      ],
+      "scenarios": [
+        "none",
+        "sensor_drift",
+        "sensor_stuck",
+        "sensor_spikes"
+      ],
+      "runs_per_cell": 10
+    },
+    "E8": {
+      "count": [
+        "engine_id",
+        "source_engine"
+      ],
+      "evidence": [
+        "historical",
+        "active",
+        "window"
+      ],
+      "W_primary": 199,
+      "W_sensitivity": [
+        50,
+        100
+      ],
+      "R": [
+        "fixed",
+        "recalibrated"
+      ]
+    }
+  },
+  "code_sha256": {
+    "p7/ablation.py": "51413f5abe539f1cfb36b3207572241f44c90a4a0fe5386317f1191336ce1824",
+    "p7/attribution.py": "5dc294ee1179f9c4fef5d8bf41361624dc866280e2ab6bca3612c03f5cd5a53c",
+    "p7/closed_loop.py": "7d3cdac0f341769c81200f59ee72734588b6e061b61065df667f85cdca8500b4",
+    "p7/config.py": "4c1fb65ad3b15c5f6c2644c8d43ab4092d645ffe7860f963a5455b11ef7f466a",
+    "p7/data.py": "737f520261ea4ec98606cb0200c9e6c77041ac483b52830af7d0aebf82d97e1e",
+    "p7/decision.py": "d04b59b4aa15b0062866c2e9e1140ec02199807fb8b26819d7557dac2b76d35c",
+    "p7/drift.py": "e3d4fddac92c28d8242c8efde900e569a7ea528c9ec18d7d48d0e08a1241dd1f",
+    "p7/figures.py": "49e7276a6c71e5a77a64a1aa3ac78fb8d5cfe825880fa73655a2cb644d403142",
+    "p7/modeling.py": "31b2a05a67a398cd208a97eaab9cb80452ea66431e5630f52bbf4fb23370639c",
+    "p7/models.py": "b41cb7e2e87c34bb4b2826db5b952dd4fa509016cd6f37e86e82f0d2eae479cc",
+    "p7/monitor_store.py": "2de233d75a49cff841eaf68269f8b8be4bbd20731511027f486b75de9a9f9263",
+    "p7/retrain.py": "3fb410d82cad21cf02cf533c2a6e361a8c64408104416dce1bfe486d4a4b5467",
+    "p7/sensor_health.py": "1525bfcaeb2511db515ae63302fcc734e077075b83e8b8d63a2b43f4b03df4b9",
+    "p7/story.py": "d5c434db48f89e2ba5a64ab7e8c301adea122298b486e76a1fc07dd24ff41701",
+    "p7/stream.py": "f4fa2ab409e8a83f8605d1b147e1e93182b151f8709c03aa71e0a2e5e627682e",
+    "retrain_new.py": "1a8d6f4f192291c70b96e212c7eb5382d72f985bdea1fffefdb2d8a83f502a31",
+    "run_all.py": "1f0a6e6ce8335a5d2bc0314515f920d02956f98ffdba9bc57de6514be7885401",
+    "watch.py": "74d949b74c583f34c1d1d0329a1181adf27aba963cdc9171b29b4f576215aea3"
+  },
+  "saved_fits_sha256": {
+    "results/02_models/models/deployed.json": "be2624fa51185efe58f392f53b58a5a250a3e2120013c21405a241fbfbf6d614",
+    "results/02_models/models/deployed_model.txt": "9a4c4469b493bb18375a0fdb8609b7ff4deb8d1951140f519d114852b9dad324",
+    "results/02_models/models/monitor_v1.joblib": "bc71e96fabe3fd6656663855c65d83cab50b4e48a9d7b6b77e885b50b126308d",
+    "results/02_models/models/monitor_v1.json": "c7d73ec5f44e13f860cf44909807a47404d1564ba2c362d07d96e6f5aae0ff08",
+    "results/02_models/models/pipeline_FD001.joblib": "402842a5af863a5e3ca49a663d1466f422c02027741ef50693b72f8b7731c3e4",
+    "results/06_closed_loop/monitors/monitor_FD001+FD002.joblib": "3ab7040bf29cd0c78de15d0fbd988478117c6361614ce2e746b274cadb189798",
+    "results/06_closed_loop/monitors/monitor_FD001+FD002.json": "d77df2f49edf6294e3cb80a117f79a449a538e1d490325977539b77e89d7518c",
+    "results/06_closed_loop/monitors/monitor_FD001+FD003.joblib": "c5d426b34444fed7ded2c4cd6804cf6d22942dec7cb132c54323db9cd6f7f8a3",
+    "results/06_closed_loop/monitors/monitor_FD001+FD003.json": "b9dbdca2212b0d3470fe4f9d87d29274b5e69eac2dfa31d5a1b34f2f9398a91b",
+    "results/06_closed_loop/monitors/monitor_FD001+FD004.joblib": "5a423e78f8e85000581fefdbf508c0ac69707461ccc9898a9c7dafd72c388403",
+    "results/06_closed_loop/monitors/monitor_FD001+FD004.json": "8c4fd250dc0486fac02f5c20086c8db58e90353e0ae31b9701eb0fb7fedf3416"
+  }
+}

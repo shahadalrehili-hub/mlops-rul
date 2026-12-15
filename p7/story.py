@@ -1,4 +1,3 @@
-"""Step-by-step preprocessing story for FD001: numbers before/after each step, written to story.json (no figures)."""
 import json
 import numpy as np
 import pandas as pd
@@ -30,7 +29,8 @@ def run(data_dir, out):
     s["step4_scale"] = {x: dict(raw=float(ex[x]), mean=round(float(train[x].mean()), 3), std=round(float(train[x].std()), 3),
                                 z=round(float(z[0, pipe.sensors.index(x)]), 2)) for x in ("s9", "s15", "s4")}
     sm = D.ema_per_engine(z, train.unit.to_numpy())
-    e1 = (train.unit == 1).to_numpy(); j = pipe.sensors.index("s4")
+    e1 = (train.unit == 1).to_numpy()
+    j = pipe.sensors.index("s4")
     s["step5_smooth"] = dict(alpha=C.EMA_ALPHA, engine=1, sensor="s4 (T50)",
                              noise_before=round(float(np.diff(z[e1, j]).std()), 3),
                              noise_after=round(float(np.diff(sm[e1, j]).std()), 3))
@@ -40,10 +40,10 @@ def run(data_dir, out):
     s["step5_smooth"]["noise_after_model_alpha"] = round(float(np.diff(sm_m[e1, j]).std()), 3)
     s["step5_smooth"]["reduction_model_alpha"] = round(1 - s["step5_smooth"]["noise_after_model_alpha"] / s["step5_smooth"]["noise_before"], 3)
     X, y, g = D.training_set(pipe, train)
-    F = D.window_features(X)                                   # what LightGBM actually receives
+    F = D.window_features(X)
     s["step6_windows"] = dict(window=C.WINDOW, statistics=["last", "mean", "std", "min", "max", "slope"],
                               features=int(F.shape[1]), training_windows=int(F.shape[0]),
-                              windows_shape=" x ".join(map(str, X.shape)),    # windows x flights x sensors (LSTM input)
-                              matrix=f"{F.shape[0]} x {F.shape[1]}")          # windows x features (LightGBM input)
+                              windows_shape=" x ".join(map(str, X.shape)),
+                              matrix=f"{F.shape[0]} x {F.shape[1]}")
     (out / "story.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
     return s

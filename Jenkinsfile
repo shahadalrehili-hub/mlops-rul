@@ -23,11 +23,18 @@ pipeline {
             }
         }
 
-        stage('Smoke test: model v1 and monitor') {
+        stage('Smoke test: release model and monitor') {
             steps {
+                // The release must load and the monitor must decide correctly:
+                // no RETRAIN on an unchanged fleet, RETRAIN when new operating conditions appear.
                 sh '''
                     . .venv/bin/activate
-                    python examples/handoff_demo.py --data "$DATA_DIR" --results results
+                    mkdir -p build
+                    python -m p7.watch --data "$DATA_DIR" --models results/02_models/models --scenario none > build/watch_none.jsonl
+                    python -m p7.watch --data "$DATA_DIR" --models results/02_models/models --scenario conditions > build/watch_conditions.jsonl
+                    ! grep -q '"RETRAIN"' build/watch_none.jsonl
+                    grep -q '"RETRAIN"' build/watch_conditions.jsonl
+                    echo "Monitor decisions as expected"
                 '''
             }
         }
