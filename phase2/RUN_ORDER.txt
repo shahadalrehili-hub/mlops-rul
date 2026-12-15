@@ -1,0 +1,48 @@
+Run from the project folder (the one with run_all.py).
+
+$d = "full path of the folder that holds train_FD001.txt"
+
+1. Reproduce the saved results and build the cache
+python phase2/reproduce.py --data $d
+python phase2/verify_flex.py
+
+2. E2, E3, E8 on the main runs
+python phase2/e_cache.py
+python phase2/summarize.py cache_experiments
+
+3. E4
+python phase2/e4.py --data $d
+python phase2/e4_isolation.py --data $d
+python phase2/summarize.py E4
+python phase2/e4_spillover.py --data $d
+
+4. E1 (two terminals at the same time, define $d in both)
+python phase2/e1.py --fold AB --data $d
+python phase2/e1.py --fold BA --data $d
+
+5. After both E1 halves finish
+python phase2/e1_post.py
+python phase2/e1_detection.py
+python phase2/e1_summary.py
+
+Expected checks
+reproduce.py: "runs_with_differences": 0, "correct_new": 79, "identical": true
+verify_flex.py: "streams": 80, "identical": 80
+e4.py: all unit tests true
+e4_isolation.py: "all_columns_match": true
+e1.py AB: "runs": 434, "infeasible": 6
+e1.py BA: "runs": 422, "infeasible": 18
+e1_post.py: "streams": 856, "reference_identical": 856
+
+Results: results/08_phase2/
+
+6. E3b (post-hoc exploratory ablation)
+python phase2/e3b.py --data $d
+Expected: "n5_matches_main": true, "reference_identical": 40, "streams": 40
+
+7. E7 (FD002 and FD003 can run at the same time in two terminals)
+python phase2/e7.py --world FD002 --data $d
+python phase2/e7.py --world FD003 --data $d
+python phase2/e7.py --world FD004 --data $d
+python phase2/e7_summary.py
+Expected for each world: "verified_runs": 40, "runs_with_differences": 0

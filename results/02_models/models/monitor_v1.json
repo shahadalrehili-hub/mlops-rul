@@ -1,0 +1,30 @@
+{
+  "trained_on": "FD001 train",
+  "saved": "2026-11-23",
+  "sensors": [
+    "s2",
+    "s3",
+    "s4",
+    "s7",
+    "s8",
+    "s9",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21"
+  ],
+  "conditions": 1,
+  "directions": 2,
+  "cusum_limit": 51.63,
+  "psi_limit": 0.1667,
+  "K": 3,
+  "H": 20,
+  "R": 3,
+  "share": 0.5,
+  "frozen_check": true,
+  "ddm_error_threshold": 11.53
+}

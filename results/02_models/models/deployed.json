@@ -1,0 +1,5 @@
+{
+  "model": "LightGBM",
+  "file": "deployed_model.txt",
+  "pipeline": "pipeline_FD001.joblib"
+}
