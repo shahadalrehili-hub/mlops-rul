@@ -1,8 +1,7 @@
-"""Ask the model: how many flights does this engine have left?
+"""Predict the remaining flights (RUL) of one engine from its history.
 
-The model is the MLflow model that Jenkins promoted to 'production'. Here it is loaded from any
-MLflow address: models:/rul-lightgbm@production while testing on the Mac, or a folder inside the
-Docker image on the edge (so the edge never needs to reach MLflow).
+The model is a rul-release version from MLflow: a local folder inside the Docker image on the
+edge (written by edge.fetch_model), or a models:/ address while testing on the Mac.
 """
 import mlflow
 

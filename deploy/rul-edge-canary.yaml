@@ -26,7 +26,7 @@ spec:
       hostNetwork: true            # metrics reachable at <node IP>:8000
       containers:
         - name: rul-edge
-          image: 192.168.64.1:5002/rul-edge:v3
+          image: 192.168.64.1:5002/rul-edge:v1
           imagePullPolicy: IfNotPresent
           env:
             - name: EDGE_NAME      # serves the engine group named after its node
