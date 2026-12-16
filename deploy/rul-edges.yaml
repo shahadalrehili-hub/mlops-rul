@@ -1,0 +1,120 @@
+# Edge inference service: one Deployment per edge node, so a release can be rolled out edge by edge
+# (canary order edge3 -> edge2 -> edge1, driven by Jenkins with `kubectl set image`).
+# Apply from the Mac: kubectl apply -f deploy/rul-edges.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rul-edge1
+  labels:
+    app: rul-edge
+    edge: edge1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                 # host network: the old pod must free port 8000 first
+  selector:
+    matchLabels:
+      app: rul-edge
+      edge: edge1
+  template:
+    metadata:
+      labels:
+        app: rul-edge
+        edge: edge1
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: edge1
+      hostNetwork: true            # metrics at <node IP>:8000
+      containers:
+        - name: rul-edge
+          image: 192.168.64.1:5002/rul-edge:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: EDGE_NAME      # serves the engines routed to engines/<node name>/#
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MQTT_BROKER
+              value: "192.168.64.1"
+          ports:
+            - containerPort: 8000
+              name: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rul-edge2
+  labels:
+    app: rul-edge
+    edge: edge2
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                 # host network: the old pod must free port 8000 first
+  selector:
+    matchLabels:
+      app: rul-edge
+      edge: edge2
+  template:
+    metadata:
+      labels:
+        app: rul-edge
+        edge: edge2
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: edge2
+      hostNetwork: true            # metrics at <node IP>:8000
+      containers:
+        - name: rul-edge
+          image: 192.168.64.1:5002/rul-edge:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: EDGE_NAME      # serves the engines routed to engines/<node name>/#
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MQTT_BROKER
+              value: "192.168.64.1"
+          ports:
+            - containerPort: 8000
+              name: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rul-edge3
+  labels:
+    app: rul-edge
+    edge: edge3
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                 # host network: the old pod must free port 8000 first
+  selector:
+    matchLabels:
+      app: rul-edge
+      edge: edge3
+  template:
+    metadata:
+      labels:
+        app: rul-edge
+        edge: edge3
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: edge3
+      hostNetwork: true            # metrics at <node IP>:8000
+      containers:
+        - name: rul-edge
+          image: 192.168.64.1:5002/rul-edge:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: EDGE_NAME      # serves the engines routed to engines/<node name>/#
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MQTT_BROKER
+              value: "192.168.64.1"
+          ports:
+            - containerPort: 8000
+              name: metrics
