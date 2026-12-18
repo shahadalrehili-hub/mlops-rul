@@ -34,7 +34,8 @@ def release_files(folder):
 
 
 def release_metrics(folder):
-    """Test scores: from retrain_report.json after a retrain, else from the model card of the first release."""
+    """Test scores: from retrain_report.json after a retrain, else from the model card of the first release,
+    else None (a release folder downloaded from MLflow may have neither)."""
     report = folder / "retrain_report.json"
     if report.exists():
         r = json.loads(report.read_text())
@@ -42,20 +43,30 @@ def release_metrics(folder):
         m.update({f"{fd}_baseline_rmse": s["before"] for fd, s in r["test_rmse"].items()})
         m["cv_rmse"] = r["cv_rmse"]
         return m, "FD001 + " + " + ".join(fd for fd in r["test_rmse"] if fd != "FD001")
-    card = json.loads((folder.parent / "model_card.json").read_text())["deployed"]
+    card_file = folder.parent / "model_card.json"
+    if not card_file.exists():
+        return None, None
+    card = json.loads(card_file.read_text())["deployed"]
     m = {f"{fd}_test_rmse": s["rmse"] for fd, s in card["test"].items()}
     m["cv_rmse"] = card["cv"]["cv_rmse_mean"]
     return m, "FD001"
 
 
 def next_semver(client, bump):
-    """Last registered semver, bumped. The first release is 1.0.0."""
-    tags = [v.tags.get("semver") for v in client.search_model_versions(f"name = '{L.MODEL_NAME}'")]
-    known = sorted(tuple(int(x) for x in t.split(".")) for t in tags if t)
-    if not known:
+    """The production release's semver, bumped; skipping numbers already taken (e.g. by a failed release).
+    Without a production release: the latest semver, bumped. The first release is 1.0.0."""
+    versions = client.search_model_versions(f"name = '{L.MODEL_NAME}'")
+    taken = {tuple(int(x) for x in v.tags["semver"].split(".")) for v in versions if v.tags.get("semver")}
+    if not taken:
         return "1.0.0"
-    major, minor, patch = known[-1]
-    return {"major": f"{major + 1}.0.0", "minor": f"{major}.{minor + 1}.0", "patch": f"{major}.{minor}.{patch + 1}"}[bump]
+    prod = [tuple(int(x) for x in v.tags["semver"].split(".")) for v in versions
+            if v.tags.get("status") == "production" and v.tags.get("semver")]
+    major, minor, patch = prod[0] if prod else max(taken)
+    while True:
+        major, minor, patch = {"major": (major + 1, 0, 0), "minor": (major, minor + 1, 0),
+                               "patch": (major, minor, patch + 1)}[bump]
+        if (major, minor, patch) not in taken:
+            return f"{major}.{minor}.{patch}"
 
 
 def git_commit():
@@ -84,6 +95,8 @@ def main():
     ap.add_argument("--note", default="")
     ap.add_argument("--author", default=f"Jenkins build #{os.environ['BUILD_NUMBER']}" if os.environ.get("BUILD_NUMBER") else "manual")
     ap.add_argument("--out-file", default="build/registered_version")
+    ap.add_argument("--metrics-from-version", type=int,
+                    help="same model as this version (PATCH/MAJOR without retraining): copy its scores if the folder has none")
     ap.add_argument("--tracking-uri", default=os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5001"))
     a = ap.parse_args()
 
@@ -93,6 +106,12 @@ def main():
 
     mlflow.set_tracking_uri(a.tracking_uri)
     client = MlflowClient()
+    if metrics is None:
+        if a.metrics_from_version is None:
+            raise SystemExit(f"no scores in {folder}: retrain_report.json or ../model_card.json, or --metrics-from-version")
+        source = client.get_model_version(L.MODEL_NAME, str(a.metrics_from_version))
+        metrics = client.get_run(source.run_id).data.metrics
+        trained_on = source.tags.get("trained_on", "unknown")
     semver = a.semver or next_semver(client, a.bump)
     commit = git_commit()
 
