@@ -92,3 +92,28 @@ def test_edge_versions_are_recorded():
     reg = FakeRegistry([1])
     L.set_edge_version(reg, "edge3", 1)
     assert reg.model_tags["edge3_version"] == "1"
+
+
+class RegistryWithRuns(FakeRegistry):
+    """Also keeps the run tags, like MLflow's experiment pages."""
+
+    def __init__(self, versions):
+        super().__init__(versions)
+        self.run_tags = {str(v): {} for v in versions}
+
+    def get_model_version(self, name, version):
+        return SimpleNamespace(tags=self.tags[str(version)], run_id=str(version))
+
+    def set_tag(self, run_id, key, value):
+        self.run_tags[run_id][key] = value
+
+
+def test_state_is_mirrored_on_the_run_as_release_status():
+    reg = RegistryWithRuns([1, 2])
+    release(reg, 1, "candidate", "ready", "canary")
+    L.promote(reg, 1)
+    release(reg, 2, "candidate", "ready", "canary")
+    L.promote(reg, 2)
+    assert reg.run_tags["2"][L.MIRROR_TAG] == "production"
+    assert reg.run_tags["1"][L.MIRROR_TAG] == "previous"
+    assert reg.tags["2"]["status_reason"] == "passed the canary on every edge"
