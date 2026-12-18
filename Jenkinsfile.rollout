@@ -1,0 +1,69 @@
+// Staged rollout of a release: edge3 -> edge2 -> edge1, rolled back if any edge fails its checks.
+// Job "rollout" in Jenkins, Script Path: Jenkinsfile.rollout (Build with Parameters).
+// Needs the fleet simulator running on this Mac: the checks look for fresh predictions on every edge.
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()    // one rollout at a time
+    }
+
+    parameters {
+        string(name: 'VERSION', defaultValue: '', description: 'rul-release version to roll out (status must be ready)')
+        choice(name: 'DRILL', choices: ['none', 'edge3', 'edge2', 'edge1'],
+               description: 'Acceptance test only: deploy this edge with an unreachable MQTT broker to prove the rollback')
+    }
+
+    environment {
+        PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
+        MLFLOW_TRACKING_URI = 'http://localhost:5001'
+        PATH                = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"   // docker, kubectl
+        KUBECONFIG          = "${env.HOME}/.kube/k3s.yaml"
+        REGISTRY_PUSH       = 'localhost:5002'      // the image registry as seen from this Mac
+    }
+
+    stages {
+        stage('Setup environment') {
+            steps {
+                sh '''
+                    "$PYTHON" -m venv .venv
+                    . .venv/bin/activate
+                    pip install --quiet --upgrade pip
+                    pip install --quiet -r requirements-lock.txt
+                '''
+            }
+        }
+
+        stage('Build edge image') {
+            steps {
+                // Image tags: v<MLflow version> (used by the edges) and the semver (for people).
+                // A tag is never rebuilt: an existing v<VERSION> image is what the edges already run.
+                sh '''
+                    . .venv/bin/activate
+                    test -n "$VERSION" || { echo "VERSION is required"; exit 1; }
+                    if curl -sf -o /dev/null -I \
+                        -H "Accept: application/vnd.oci.image.index.v1+json" \
+                        -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+                        "http://$REGISTRY_PUSH/v2/rul-edge/manifests/v$VERSION"; then
+                        echo "rul-edge:v$VERSION already in the registry"
+                        exit 0
+                    fi
+                    python -m edge.fetch_model --version "$VERSION"
+                    SEMVER=$(cat build/edge-model/SEMVER)
+                    docker build -f edge/Dockerfile -t "$REGISTRY_PUSH/rul-edge:v$VERSION" -t "$REGISTRY_PUSH/rul-edge:$SEMVER" .
+                    docker push "$REGISTRY_PUSH/rul-edge:v$VERSION"
+                    docker push "$REGISTRY_PUSH/rul-edge:$SEMVER"
+                '''
+            }
+        }
+
+        stage('Staged rollout') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m mlops.rollout --version "$VERSION" --drill "$DRILL"
+                '''
+            }
+        }
+    }
+}
