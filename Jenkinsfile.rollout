@@ -1,6 +1,7 @@
 // Staged rollout of a release: edge3 -> edge2 -> edge1, rolled back if any edge fails its checks.
 // Job "rollout" in Jenkins, Script Path: Jenkinsfile.rollout (Build with Parameters).
-// Needs the fleet simulator running on this Mac: the checks look for fresh predictions on every edge.
+// Needs on this Mac: the fleet simulator (fresh predictions on every edge) and the fleet monitor
+// (the release's monitor must run in shadow during the canary before the release becomes production).
 pipeline {
     agent any
 

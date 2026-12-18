@@ -12,7 +12,10 @@ The release (status 'ready') becomes 'canary', then each edge in turn gets the n
   3. MQTT       the edge is connected to the broker
   4. activity   fresh readings arrive and produce predictions, with no new errors
                 (a prediction is only counted when it is a finite number)
-If any edge fails, every edge updated so far gets its previous image back and the release becomes
+While the canary runs, the fleet monitor on the Mac runs the release's monitor in shadow.
+After the last edge, one more check before production:
+  5. monitor    the release's monitor is loaded by the fleet monitor and keeps deciding on fresh data
+If any check fails, every edge updated so far gets its previous image back and the release becomes
 'failed' (tags failed_reason, failed_edge). If all edges pass, the release becomes 'production'
 and the old production release becomes 'previous'. During the rollout, production does not change.
 """
@@ -32,6 +35,7 @@ REGISTRY = "192.168.64.1:5002"   # the image registry as seen from the edges
 BROKER = "192.168.64.1"
 DRILL_BROKER = "192.0.2.1"       # TEST-NET address, never reachable: the drill's injected fault
 CONTAINER = "rul-edge"
+MONITOR_BOARD = os.environ.get("FLEET_MONITOR_BOARD", "http://localhost:8010/metrics")
 
 
 class RolloutAborted(Exception):
@@ -129,13 +133,45 @@ def check_edge(read, version, min_predictions=10, window=120, poll=5, sleep=time
         sleep(poll)
 
 
+def check_monitor(read, role, version, min_steps=3, window=120, poll=5, sleep=time.sleep, clock=time.monotonic):
+    """Check 5 on the fleet monitor's board: the release's monitor runs in this role and keeps deciding."""
+    deadline, start, reason = clock() + window, None, "fleet monitor board unreachable"
+    while True:
+        try:
+            board = read()
+        except Exception:
+            board = None
+        if board is not None:
+            loaded = any(re.match(rf'fleet_monitor_release_info\{{role="{role}",.*version="{version}"\}}', k)
+                         for k in board)
+            step = board.get(f'fleet_monitor_decided_step{{role="{role}"}}')
+            if not loaded:
+                reason = f"no {role} monitor of v{version} loaded"
+            elif step is None:
+                reason = f"the {role} monitor has not decided yet"
+            else:
+                start = step if start is None else start
+                if step - start >= min_steps:
+                    return True, f"{role} monitor v{version} deciding (fleet step {int(step)})"
+                reason = f"the {role} monitor decided only {int(step - start)} new time steps in {window}s"
+        if clock() >= deadline:
+            return False, reason
+        sleep(poll)
+
+
+def fleet_monitor_check(role, version):
+    """Check 5 on the real fleet monitor (on this Mac)."""
+    return check_monitor(lambda: read_board(MONITOR_BOARD), role, version)
+
+
 def edge_check(cluster, edge, version):
     """Checks 2-4 on a real edge, read from its metrics board."""
     url = cluster.board_url(edge)
     return check_edge(lambda: read_board(url), version)
 
 
-def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check, log=print):
+def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check, monitor_check=fleet_monitor_check,
+            log=print):
     """Roll one ready release out edge by edge. Returns True on production, False after a rollback."""
     status = L.status(client, version)
     if status != "ready":
@@ -147,6 +183,12 @@ def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check,
         if not ok:
             raise RolloutAborted(f"{edge} is not healthy before the rollout: {msg}")
         log(f"pre-flight {edge}: {msg}")
+    production = L.alias(client, "production")
+    if production is not None:
+        ok, msg = monitor_check("active", production)
+        if not ok:
+            raise RolloutAborted(f"the fleet monitor is not healthy before the rollout: {msg}")
+        log(f"pre-flight fleet monitor: {msg}")
 
     L.set_status(client, version, "canary", reason=f"rollout {' -> '.join(order)}")
     updated = []
@@ -165,6 +207,14 @@ def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check,
             log(f"v{version} failed on {edge}; production unchanged")
             return False
         L.set_edge_version(client, edge, version)
+
+    ok, msg = monitor_check("shadow", version)
+    log(f"fleet monitor: {'passed' if ok else 'FAILED'}: {msg}")
+    if not ok:
+        restore(client, cluster, updated, previous, log)
+        L.set_status(client, version, "failed", reason=f"fleet monitor: {msg}")
+        log(f"v{version} failed: its monitor is not running; production unchanged")
+        return False
 
     L.promote(client, version)
     log(f"v{version} is production on {', '.join(order)}")

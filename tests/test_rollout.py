@@ -37,6 +37,14 @@ def fake_check(cluster, unhealthy=()):
     return check
 
 
+def monitor_ok(role, version):
+    return True, "ok"
+
+
+def monitor_missing(role, version):
+    return (role == "active"), "no shadow monitor loaded"
+
+
 def setup(production=1, candidate=2):
     reg = FakeRegistry([production, candidate])
     release(reg, production, "candidate", "ready", "canary")
@@ -47,7 +55,7 @@ def setup(production=1, candidate=2):
 
 def test_rollout_goes_edge3_edge2_edge1_and_promotes():
     reg, cluster = setup(), FakeCluster()
-    assert R.rollout(reg, cluster, 2, check=fake_check(cluster), log=lambda m: None)
+    assert R.rollout(reg, cluster, 2, check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)
     assert cluster.calls == [("edge3", 2), ("edge2", 2), ("edge1", 2)]
     assert reg.tags["2"]["status"] == "production" and reg.aliases["production"] == "2"
     assert reg.tags["1"]["status"] == "previous" and reg.aliases["previous"] == "1"
@@ -56,7 +64,7 @@ def test_rollout_goes_edge3_edge2_edge1_and_promotes():
 
 def test_failure_on_second_edge_rolls_back_every_updated_edge():
     reg, cluster = setup(), FakeCluster()
-    assert not R.rollout(reg, cluster, 2, drill="edge2", check=fake_check(cluster), log=lambda m: None)
+    assert not R.rollout(reg, cluster, 2, drill="edge2", check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)
     # edge3 and edge2 were updated, then restored newest first; edge1 was never touched
     assert cluster.calls == [("edge3", 2), ("edge2", 2), ("edge2", 1), ("edge3", 1)]
     assert set(cluster.images.values()) == {R.image_for(1)}
@@ -66,17 +74,26 @@ def test_failure_on_second_edge_rolls_back_every_updated_edge():
     assert reg.model_tags == {"edge3_version": "1", "edge2_version": "1"}
 
 
+def test_release_without_a_running_monitor_is_rolled_back_everywhere():
+    reg, cluster = setup(), FakeCluster()
+    assert not R.rollout(reg, cluster, 2, check=fake_check(cluster), monitor_check=monitor_missing, log=lambda m: None)
+    assert cluster.calls == [("edge3", 2), ("edge2", 2), ("edge1", 2), ("edge1", 1), ("edge2", 1), ("edge3", 1)]
+    assert reg.tags["2"]["status"] == "failed" and reg.tags["2"]["failed_reason"].startswith("fleet monitor")
+    assert reg.aliases["production"] == "1"
+
+
 def test_unhealthy_fleet_aborts_before_any_change():
     reg, cluster = setup(), FakeCluster()
     with pytest.raises(R.RolloutAborted):
-        R.rollout(reg, cluster, 2, check=fake_check(cluster, unhealthy={"edge1"}), log=lambda m: None)
+        R.rollout(reg, cluster, 2, check=fake_check(cluster, unhealthy={"edge1"}), monitor_check=monitor_ok,
+                   log=lambda m: None)
     assert cluster.calls == [] and reg.tags["2"]["status"] == "ready"
 
 
 def test_only_a_ready_release_is_rolled_out():
     reg, cluster = setup(), FakeCluster()
     with pytest.raises(R.RolloutAborted):
-        R.rollout(reg, cluster, 1, check=fake_check(cluster), log=lambda m: None)  # already production
+        R.rollout(reg, cluster, 1, check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)  # already production
 
 
 def board(version=2, done=0, errors=0, mqtt=1):
@@ -112,3 +129,21 @@ def test_board_parsing():
     b = R.parse_board(text)
     assert b["edge_predictions_total"] == 89.0 and R.release_on_board(b) == 1
     assert R.version_of("192.168.64.1:5002/rul-edge:v12") == 12
+
+
+def monitor_board(role="shadow", version=2, step=100):
+    return {f'fleet_monitor_release_info{{role="{role}",semver="1.0.{version}",version="{version}"}}': 1.0,
+            f'fleet_monitor_decided_step{{role="{role}"}}': float(step)}
+
+
+def run_monitor_check(boards, role="shadow", version=2):
+    seq, clock = iter(boards), iter(range(0, 1000, 5))
+    return R.check_monitor(lambda: next(seq), role, version, window=20, sleep=lambda s: None, clock=lambda: next(clock))
+
+
+def test_monitor_check_needs_the_release_monitor_deciding_on_fresh_data():
+    assert run_monitor_check([monitor_board(step=100), monitor_board(step=104)])[0]
+    ok, reason = run_monitor_check([monitor_board(step=100)] * 10)
+    assert not ok and "new time steps" in reason
+    ok, reason = run_monitor_check([monitor_board(version=1)] * 10)
+    assert not ok and reason == "no shadow monitor of v2 loaded"
