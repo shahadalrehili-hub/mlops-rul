@@ -13,6 +13,9 @@ class FakeCluster:
         self.brokers = {e: R.BROKER for e in R.ORDER}
         self.calls = []
 
+    def digest(self, version):
+        return f"sha256:{version:064x}"
+
     def image(self, edge):
         return self.images[edge]
 
@@ -129,6 +132,13 @@ def test_board_parsing():
     b = R.parse_board(text)
     assert b["edge_predictions_total"] == 89.0 and R.release_on_board(b) == 1
     assert R.version_of("192.168.64.1:5002/rul-edge:v12") == 12
+    assert R.version_of("192.168.64.1:5002/rul-edge:v3@sha256:" + "ab" * 32) == 3
+
+
+def test_edges_get_the_image_by_digest():
+    reg, cluster = setup(), FakeCluster()
+    R.rollout(reg, cluster, 2, check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)
+    assert all(image.endswith("@sha256:" + "0" * 63 + "2") for image in cluster.images.values())
 
 
 def monitor_board(role="shadow", version=2, step=100):

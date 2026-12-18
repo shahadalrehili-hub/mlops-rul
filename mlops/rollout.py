@@ -32,6 +32,10 @@ from mlops import lifecycle as L
 
 ORDER = ["edge3", "edge2", "edge1"]
 REGISTRY = "192.168.64.1:5002"   # the image registry as seen from the edges
+REGISTRY_API = os.environ.get("REGISTRY_API", "http://localhost:5002")  # the same registry, from this Mac
+MANIFEST_TYPES = ", ".join(["application/vnd.oci.image.index.v1+json",
+                            "application/vnd.docker.distribution.manifest.list.v2+json",
+                            "application/vnd.docker.distribution.manifest.v2+json"])
 BROKER = "192.168.64.1"
 DRILL_BROKER = "192.0.2.1"       # TEST-NET address, never reachable: the drill's injected fault
 CONTAINER = "rul-edge"
@@ -42,13 +46,22 @@ class RolloutAborted(Exception):
     pass
 
 
-def image_for(version):
-    return f"{REGISTRY}/rul-edge:v{version}"
+def image_for(version, digest=None):
+    """Edge image of a release. With its digest, an edge can never run a stale image cached under the same tag."""
+    return f"{REGISTRY}/rul-edge:v{version}" + (f"@{digest}" if digest else "")
 
 
 def version_of(image):
-    m = re.search(r":v(\d+)$", image or "")
+    m = re.search(r":v(\d+)(?:@sha256:[0-9a-f]+)?$", image or "")
     return int(m.group(1)) if m else None
+
+
+def registry_digest(version):
+    """Digest of rul-edge:v<version> in the registry (the image Jenkins has just pushed)."""
+    req = urllib.request.Request(f"{REGISTRY_API}/v2/rul-edge/manifests/v{version}", method="HEAD",
+                                 headers={"Accept": MANIFEST_TYPES})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return r.headers["Docker-Content-Digest"]
 
 
 def parse_board(text):
@@ -79,6 +92,9 @@ class Cluster:
 
     def _kubectl(self, *args, check=True):
         return subprocess.run(["kubectl", *args], capture_output=True, text=True, check=check)
+
+    def digest(self, version):
+        return registry_digest(version)
 
     def image(self, edge):
         return self._kubectl("get", "deployment", f"rul-{edge}", "-o",
@@ -190,12 +206,14 @@ def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check,
             raise RolloutAborted(f"the fleet monitor is not healthy before the rollout: {msg}")
         log(f"pre-flight fleet monitor: {msg}")
 
+    image = image_for(version, cluster.digest(version))
     L.set_status(client, version, "canary", reason=f"rollout {' -> '.join(order)}")
+    log(f"image {image}")
     updated = []
     for edge in order:
         log(f"{edge}: deploying v{version}" + (" (drill: broken MQTT broker)" if drill == edge else ""))
         updated.append(edge)
-        cluster.deploy(edge, image_for(version), DRILL_BROKER if drill == edge else BROKER)
+        cluster.deploy(edge, image, DRILL_BROKER if drill == edge else BROKER)
         if cluster.wait_ready(edge):
             ok, msg = check(cluster, edge, version)
         else:

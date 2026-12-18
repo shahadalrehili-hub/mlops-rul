@@ -37,18 +37,11 @@ pipeline {
 
         stage('Build edge image') {
             steps {
-                // Image tags: v<MLflow version> (used by the edges) and the semver (for people).
-                // A tag is never rebuilt: an existing v<VERSION> image is what the edges already run.
+                // Image tags: v<MLflow version> and the semver. The edges get the image by its digest
+                // (looked up by the rollout), so an old image cached under the same tag is never used.
                 sh '''
                     . .venv/bin/activate
                     test -n "$VERSION" || { echo "VERSION is required"; exit 1; }
-                    if curl -sf -o /dev/null -I \
-                        -H "Accept: application/vnd.oci.image.index.v1+json" \
-                        -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
-                        "http://$REGISTRY_PUSH/v2/rul-edge/manifests/v$VERSION"; then
-                        echo "rul-edge:v$VERSION already in the registry"
-                        exit 0
-                    fi
                     python -m edge.fetch_model --version "$VERSION"
                     SEMVER=$(cat build/edge-model/SEMVER)
                     docker build -f edge/Dockerfile -t "$REGISTRY_PUSH/rul-edge:v$VERSION" -t "$REGISTRY_PUSH/rul-edge:$SEMVER" .
