@@ -9,6 +9,7 @@ When a canary release becomes production, its shadow monitor becomes the active 
 
 Inputs (MQTT):  telemetry/<edge>/<engine_id>   readings + predictions forwarded by the edges
                 labels/<engine_id>             an engine's true end of life, once it has failed
+                fleet/run                      a new fleet run started (simulation restarted): start over
 Outputs:        fleet/events/<role>            one message per decision (also appended to the event log)
                 http://<mac>:8010/metrics      board for Prometheus and for the rollout's monitor check
 """
@@ -67,6 +68,7 @@ class Service:
         self.client, self.cache, self.events_file = client, cache, Path(events_file)
         self.history, self.lock = FleetHistory(), threading.Lock()
         self.monitors = {}  # role -> FleetMonitor
+        self.run = None
 
     def monitor_for(self, version, role):
         semver = self.client.get_model_version(MODEL_NAME, str(version)).tags.get("semver", "unknown")
@@ -140,7 +142,7 @@ def main():
 
     def on_connect(client, userdata, flags, reason_code, properties):
         MQTT_UP.set(1)
-        client.subscribe([("telemetry/#", 1), ("labels/#", 1)])
+        client.subscribe([("telemetry/#", 1), ("labels/#", 1), ("fleet/run", 1)])
         print(f"Connected to the broker at {a.broker}; listening on telemetry/# and labels/#", flush=True)
 
     def on_disconnect(client, userdata, flags, reason_code, properties):
@@ -150,7 +152,12 @@ def main():
         try:
             m = json.loads(msg.payload)
             with svc.lock:
-                if msg.topic.startswith("labels/"):
+                if msg.topic == "fleet/run":
+                    if svc.run is not None and m["run"] != svc.run:
+                        svc.history.reset()
+                        print(f"new fleet run {m['run']} ({m['scenario']}): fleet history cleared", flush=True)
+                    svc.run = m["run"]
+                elif msg.topic.startswith("labels/"):
                     svc.history.add_label(m["engine_id"], m["failed_after_flight"], m["time_step"])
                     LABELS.inc()
                 else:

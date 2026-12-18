@@ -1,23 +1,27 @@
-// Retraining pipeline: runs when a RETRAIN event arrives (by hand for now: Build with Parameters).
-// Job "retrain" in Jenkins, Script Path: Jenkinsfile.retrain
-// Retrain -> register -> gate -> build the edge image -> canary on edge3 (rolled back if it fails).
+// Retraining pipeline: started by the decision router when the fleet monitor decides RETRAIN
+// (or by hand: Build with Parameters). Job "retrain" in Jenkins, Script Path: Jenkinsfile.retrain
+// Production release -> retrain on FD001 + new data (Abeer's p7.retrain_new: model and monitor)
+// -> register as a MINOR version -> gate + release check -> staged rollout (job "rollout").
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()    // one retrain at a time
+    }
+
     parameters {
         choice(name: 'NEW_DATA', choices: ['FD002', 'FD003', 'FD004'],
-               description: 'New data the RETRAIN event refers to (FD002 = new operating conditions, FD003 = new fault mode, FD004 = both)')
+               description: 'Labelled data of the new kind (FD002 = new operating conditions, FD003 = new fault mode, FD004 = both)')
+        string(name: 'TRIGGER', defaultValue: 'manual', description: 'What started this retrain (set by the decision router)')
+        string(name: 'MAX_REGRESSION', defaultValue: '0.5', description: 'Gate: allowed RMSE loss on FD001 (flights)')
+        string(name: 'MIN_GAIN', defaultValue: '0.5', description: 'Gate: required RMSE gain on the new data (flights)')
+        booleanParam(name: 'ROLLOUT', defaultValue: true, description: 'Roll the release out if it passes the gate')
     }
 
     environment {
         PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
         DATA_DIR            = "${env.HOME}/mlops-data/raw"
         MLFLOW_TRACKING_URI = 'http://localhost:5001'
-        PATH                = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"   // docker, kubectl
-        KUBECONFIG          = "${env.HOME}/.kube/k3s.yaml"
-        REGISTRY_PUSH       = 'localhost:5002'      // the image registry as seen from this Mac
-        REGISTRY_PULL       = '192.168.64.1:5002'   // the same registry as seen from the edges
-        CANARY_BOARD        = 'http://192.168.64.8:8000/metrics'
     }
 
     stages {
@@ -32,74 +36,63 @@ pipeline {
             }
         }
 
-        stage('Retrain on FD001 + new data') {
+        stage('Fetch production release') {
             steps {
                 sh '''
                     . .venv/bin/activate
-                    rm -rf build/model
-                    python -m mlops.retrain --data "$DATA_DIR" --add "$NEW_DATA" --out build/model
+                    python -m edge.fetch_model --alias production --out build/production
                 '''
             }
         }
 
-        stage('Register new version in MLflow') {
+        stage('Retrain model and monitor') {
             steps {
                 sh '''
                     . .venv/bin/activate
-                    python -m mlops.register_model build/model --author "Jenkins build #$BUILD_NUMBER" \
-                        --note "Retrained on FD001 + $NEW_DATA after a RETRAIN event"
+                    PROD=$(dirname "$(ls build/production/artifacts/*/deployed.json)")
+                    MONITOR=$(basename "$(ls "$PROD"/monitor_v*.joblib | tail -1)" .joblib)
+                    echo "Retraining from $PROD (monitor $MONITOR) on FD001 + $NEW_DATA; trigger: ${TRIGGER:-manual}"
+                    rm -rf build/release
+                    python -m p7.retrain_new --data "$DATA_DIR" --models "$PROD" --monitor "$MONITOR" \
+                        --new "$NEW_DATA" --out build/release
                 '''
             }
         }
 
-        stage('Gate and promote') {
+        stage('Register release (MINOR)') {
             steps {
                 sh '''
                     . .venv/bin/activate
-                    python -m mlops.promote --candidate "$(cat build/model/registered_version)" --new-data "$NEW_DATA"
+                    python -m mlops.register_release build/release --bump minor \
+                        --note "Retrained on FD001 + $NEW_DATA. Trigger: ${TRIGGER:-manual}"
                 '''
             }
         }
 
-        stage('Build edge image') {
+        stage('Gate and release check') {
             steps {
                 sh '''
                     . .venv/bin/activate
-                    python -m edge.fetch_model
-                    VERSION=$(cat build/edge-model/VERSION)
-                    docker build -f edge/Dockerfile -t "$REGISTRY_PUSH/rul-edge:v$VERSION" .
-                    docker push "$REGISTRY_PUSH/rul-edge:v$VERSION"
+                    python -m mlops.gate --version "$(cat build/registered_version)" \
+                        --max-regression "${MAX_REGRESSION:-0.5}" --min-gain "${MIN_GAIN:-0.5}"
                 '''
             }
         }
 
-        stage('Canary on edge3') {
+        stage('Staged rollout') {
+            when { expression { params.ROLLOUT != false } }   // also on the first run, before Jenkins knows the parameter
             steps {
-                sh '''
-                    VERSION=$(cat build/edge-model/VERSION)
-                    kubectl set image deployment/rul-edge-canary rul-edge="$REGISTRY_PULL/rul-edge:v$VERSION"
-                    kubectl rollout status deployment/rul-edge-canary --timeout=180s
-
-                    for i in $(seq 1 24); do
-                        if curl -fs "$CANARY_BOARD" | grep -q "^edge_model_version $VERSION.0$"; then
-                            echo "edge3 serves model v$VERSION"
-                            exit 0
-                        fi
-                        sleep 5
-                    done
-                    echo "edge3 does not report model v$VERSION after 2 minutes"
-                    exit 1
-                '''
-            }
-            post {
-                failure {
-                    sh '''
-                        . .venv/bin/activate
-                        kubectl rollout undo deployment/rul-edge-canary || echo "could not undo edge3; it may still run the old version"
-                        python -m mlops.promote --rollback
-                    '''
+                script {
+                    def version = readFile('build/registered_version').trim()
+                    build job: 'rollout', parameters: [string(name: 'VERSION', value: version), string(name: 'DRILL', value: 'none')]
                 }
             }
+        }
+    }
+
+    post {
+        always {
+            sh '. .venv/bin/activate && python -m mlops.lifecycle --status || true'
         }
     }
 }
