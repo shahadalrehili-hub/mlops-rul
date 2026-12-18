@@ -65,3 +65,15 @@ def test_history_starts_over_for_a_new_fleet_run(sample_lines):
     history.reset()
     assert history.rows == [] and history.generation == 1
     assert fleet.new_events() == [] and fleet.reported == set()
+
+
+def test_events_become_labels_for_the_decision_history_table():
+    from fleet.service import event_labels
+    decision = dict(ts=1.0, action="RETRAIN", step=267, engine=None, edge=None, sensors=["s2 (T24)", "s3 (T30)"],
+                    reason="3 engines changed the same way", role="shadow", release_version=4, semver="1.2.0")
+    labels = event_labels(decision)
+    assert labels["role"] == "shadow" and labels["release"] == "4" and labels["engine"] == "-"
+    assert labels["sensors"] == "s2 (T24), s3 (T30)"
+    request = dict(ts=2.0, action="RETRAIN_REQUEST", outcome="sent", step=267, release_version=1, role="router",
+                   reason="Jenkins retrain started on FD001 + FD002")
+    assert event_labels(request)["outcome"] == "sent" and event_labels(request)["semver"] == "-"
