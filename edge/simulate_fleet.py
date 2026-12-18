@@ -2,8 +2,13 @@
 
 Engines and scenarios come from Abeer's stream builder (p7.stream): FD001 engines first,
 then the scenario's engines (none = more FD001; conditions = FD002; fault_mode = FD003; ...).
-Each time step every flying engine sends one reading to engines/<edge>/<engine_id>.
-Ground truth (remaining life, fault, scenario) is never sent: the edges only see readings.
+
+  engines/<edge>/<engine_id>   one reading per engine per flight (time step). Engines that are already
+                               flying when the stream starts first send their earlier flights (time step -1),
+                               so the edges and the monitor know each engine's history, as in Abeer's evaluation.
+  labels/<engine_id>           an engine's true end of life, sent at the time step it fails
+                               (the maintenance record: only then is its true remaining life known)
+Nothing else of the ground truth (fault, scenario, remaining life) is ever sent.
 
     python -m edge.simulate_fleet                              # scenario none, 1 step per second, forever
     python -m edge.simulate_fleet --scenario conditions --rate 5
@@ -20,19 +25,28 @@ from edge.publish_sample import edge_for
 from p7 import config as C, stream as S
 
 
-def message(row, engine_id):
+def message(row, engine_id, step):
     """One reading, in the same format as the sample messages."""
-    return dict(time_step=int(row.step), engine_id=engine_id, flight=int(row.cycle),
+    return dict(time_step=step, engine_id=engine_id, flight=int(row.cycle),
                 settings={k: float(getattr(row, k)) for k in C.SETTINGS},
                 sensors={f"{k}_{C.SYM[k]}": float(getattr(row, k)) for k in C.SENSORS})
 
 
 def build_stream(data_dir, scenario, seed):
-    """Readings in flight order (time step, then engine), and the step where the scenario's engines start."""
+    """All readings in flight order (time step, then engine), and the step where the scenario's engines start."""
     pools = {fd: S.engine_pool(data_dir, fd, fd) for fd in ("FD001", "FD002", "FD003", "FD004")}
     sd = float(pd.concat([e["rows"] for e in pools["FD001"]])[C.FAULT_SENSOR].std())
-    df, t0 = S.build(scenario, pools, seed, sd)
-    return df[df.step >= 0], t0  # engines join mid-life: their earlier flights are not replayed
+    return S.build(scenario, pools, seed, sd)
+
+
+def end_of_life(readings):
+    """Per engine: last flight before failure and the time step the failure happens (label time)."""
+    live = readings[readings.step >= 0]
+    g = live.assign(end=live.cycle + live.rul).groupby("engine").agg(end=("end", "first"), at=("label_step", "first"))
+    due = {}
+    for engine, r in g.iterrows():
+        due.setdefault(int(r["at"]), []).append((int(engine), int(r["end"])))
+    return due
 
 
 def main():
@@ -41,6 +55,7 @@ def main():
     ap.add_argument("--scenario", default="none", choices=S.SCENARIOS)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--rate", type=float, default=1.0, help="time steps per second (20 readings each)")
+    ap.add_argument("--history-rate", type=float, default=100.0, help="earlier flights sent per second at start")
     ap.add_argument("--broker", default="localhost")
     ap.add_argument("--once", action="store_true", help="stop at the end of the stream instead of starting a new one")
     a = ap.parse_args()
@@ -49,23 +64,39 @@ def main():
     client.connect(a.broker, 1883)
     client.loop_start()
 
-    seed, id_offset = a.seed, 0  # a new stream continues with new engine ids
+    def send(row, step, id_offset):
+        engine_id = id_offset + int(row.engine)
+        client.publish(f"engines/{edge_for(engine_id)}/{engine_id}", json.dumps(message(row, engine_id, step)), qos=1)
+
+    # Engine ids are unique per run (the edges keep each engine's history by id): run number * 1000 + engine
+    run = int(time.time()) % 100000
+    seed, id_offset, step_offset = a.seed, run * 1000, 0  # a new stream continues with new ids and later steps
+    print(f"run {run}: engine ids start at {id_offset + 1}", flush=True)
     while True:
         readings, t0 = build_stream(a.data, a.scenario, seed)
         steps = int(readings.step.max()) + 1
         print(f"stream {seed}: scenario {a.scenario}, {steps} time steps; scenario engines join from step {t0}",
               flush=True)
-        for step, group in readings.groupby("step", sort=True):
+        history = readings[readings.step < 0]
+        for row in history.itertuples(index=False):
+            send(row, -1, id_offset)  # -1 marks a flight before the stream started
+            time.sleep(1.0 / a.history_rate)
+        print(f"sent the earlier flights of the engines already flying ({len(history)} readings)", flush=True)
+
+        due = end_of_life(readings)
+        for step, group in readings[readings.step >= 0].groupby("step", sort=True):
             start = time.monotonic()
             for row in group.itertuples(index=False):
-                engine_id = id_offset + int(row.engine)
-                client.publish(f"engines/{edge_for(engine_id)}/{engine_id}", json.dumps(message(row, engine_id)), qos=1)
+                send(row, step_offset + int(step), id_offset)
+            for engine, end in due.get(int(step), []):
+                label = dict(engine_id=id_offset + engine, failed_after_flight=end, time_step=step_offset + int(step))
+                client.publish(f"labels/{id_offset + engine}", json.dumps(label), qos=1)
             if step % 50 == 0:
                 print(f"step {step}/{steps}: {len(group)} engines reporting", flush=True)
             time.sleep(max(0.0, 1.0 / a.rate - (time.monotonic() - start)))
         if a.once:
             break
-        seed, id_offset = seed + 1, id_offset + int(readings.engine.max())
+        seed, id_offset, step_offset = seed + 1, id_offset + int(readings.engine.max()), step_offset + steps
 
     client.loop_stop()
     client.disconnect()
