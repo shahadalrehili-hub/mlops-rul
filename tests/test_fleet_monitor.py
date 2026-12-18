@@ -55,12 +55,13 @@ def test_live_decisions_match_the_offline_monitor(data_dir):
     assert ("RETRAIN", None, 267) in live
 
 
-def test_history_starts_over_when_the_simulation_restarts(sample_lines):
+def test_history_starts_over_for_a_new_fleet_run(sample_lines):
     import json
     history = FleetHistory()
-    msgs = [dict(json.loads(line), predicted_rul=100.0) for line in sample_lines]
-    for t in msgs:
-        history.add(dict(t, time_step=t["time_step"] + 500))
-    assert history.generation == 0 and len(history.rows) == len(msgs)
-    history.add(msgs[0])  # time step 0 again
-    assert history.generation == 1 and len(history.rows) == 1
+    fleet = FleetMonitor(history, mon=None, version=1, semver="1.0.0")
+    for line in sample_lines:
+        history.add(dict(json.loads(line), predicted_rul=100.0))
+    fleet.reported.add(("RETRAIN", None, 267))
+    history.reset()
+    assert history.rows == [] and history.generation == 1
+    assert fleet.new_events() == [] and fleet.reported == set()

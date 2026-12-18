@@ -8,6 +8,7 @@ then the scenario's engines (none = more FD001; conditions = FD002; fault_mode =
                                so the edges and the monitor know each engine's history, as in Abeer's evaluation.
   labels/<engine_id>           an engine's true end of life, sent at the time step it fails
                                (the maintenance record: only then is its true remaining life known)
+  fleet/run                    a new run started (the fleet monitor starts its history over)
 Nothing else of the ground truth (fault, scenario, remaining life) is ever sent.
 
     python -m edge.simulate_fleet                              # scenario none, 1 step per second, forever
@@ -72,6 +73,8 @@ def main():
     run = int(time.time()) % 100000
     seed, id_offset, step_offset = a.seed, run * 1000, 0  # a new stream continues with new ids and later steps
     print(f"run {run}: engine ids start at {id_offset + 1}", flush=True)
+    # Tell the fleet monitor a new run starts (retained, so a monitor started later knows it too)
+    client.publish("fleet/run", json.dumps(dict(run=run, scenario=a.scenario, seed=a.seed)), qos=1, retain=True)
     while True:
         readings, t0 = build_stream(a.data, a.scenario, seed)
         steps = int(readings.step.max()) + 1

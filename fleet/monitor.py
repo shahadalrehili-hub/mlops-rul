@@ -35,15 +35,15 @@ class FleetHistory:
     def __init__(self, max_rows=60000, keep_steps=600):
         self.rows, self.labels = [], {}
         self.max_rows, self.keep_steps = max_rows, keep_steps
-        self.last_step, self.generation = -1, 0
+        self.generation = 0
+
+    def reset(self):
+        """A new fleet run (the simulation was restarted): forget the old fleet."""
+        self.rows, self.labels = [], {}
+        self.generation += 1
 
     def add(self, telemetry):
-        row = telemetry_row(telemetry)
-        if 0 <= row["step"] < self.last_step - 100:  # time went back: the fleet simulation was restarted
-            self.rows, self.labels, self.last_step = [], {}, -1
-            self.generation += 1
-        self.last_step = max(self.last_step, row["step"])
-        self.rows.append(row)
+        self.rows.append(telemetry_row(telemetry))
         if len(self.rows) > self.max_rows:
             self.forget_old_engines()
 
