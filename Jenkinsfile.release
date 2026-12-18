@@ -1,0 +1,65 @@
+// Engineer release: PATCH or MAJOR without retraining (MINOR versions come from the retrain job).
+// Job "release" in Jenkins, Script Path: Jenkinsfile.release (Build with Parameters).
+// Production release -> new version with the bumped semver and this commit -> release check -> ready
+// -> staged rollout (job "rollout") if ROLLOUT is ticked.
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        choice(name: 'BUMP', choices: ['patch', 'major'],
+               description: 'patch = a fix that keeps compatibility (code, libraries, settings); major = a breaking change')
+        string(name: 'NOTE', defaultValue: '', description: 'What changed (required; recorded with the version)')
+        booleanParam(name: 'ROLLOUT', defaultValue: true, description: 'Roll the release out after the release check')
+        choice(name: 'DRILL', choices: ['none', 'edge3', 'edge2', 'edge1'],
+               description: 'Acceptance test only: break MQTT on this edge during the rollout to prove the rollback')
+    }
+
+    environment {
+        PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
+        MLFLOW_TRACKING_URI = 'http://localhost:5001'
+    }
+
+    stages {
+        stage('Setup environment') {
+            steps {
+                sh '''
+                    "$PYTHON" -m venv .venv
+                    . .venv/bin/activate
+                    pip install --quiet --upgrade pip
+                    pip install --quiet -r requirements-lock.txt
+                '''
+            }
+        }
+
+        stage('Register and check release') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    test -n "$NOTE" || { echo "NOTE is required: say what changed"; exit 1; }
+                    python -m mlops.release --bump "${BUMP:-patch}" --note "$NOTE"
+                '''
+            }
+        }
+
+        stage('Staged rollout') {
+            when { expression { params.ROLLOUT != false } }   // also on the first run, before Jenkins knows the parameter
+            steps {
+                script {
+                    def version = readFile('build/registered_version').trim()
+                    build job: 'rollout', parameters: [string(name: 'VERSION', value: version),
+                                                       string(name: 'DRILL', value: params.DRILL ?: 'none')]
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh '. .venv/bin/activate && python -m mlops.lifecycle --status || true'
+        }
+    }
+}
