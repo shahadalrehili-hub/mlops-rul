@@ -1,6 +1,11 @@
 apiVersion: 1
+# Recreated with a fixed uid, which the provisioned dashboards refer to
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
 datasources:
   - name: Prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090

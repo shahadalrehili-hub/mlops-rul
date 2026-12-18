@@ -38,6 +38,33 @@ DECIDED = Gauge("fleet_monitor_decided_step", "Latest fleet time step each monit
 DECIDE_SECONDS = Gauge("fleet_monitor_decide_seconds", "Duration of the latest decision run", ["role"])
 DECISIONS = Counter("fleet_decisions", "Monitor decisions", ["action", "role"])
 ROWS = Gauge("fleet_history_rows", "Readings kept in the fleet history")
+EVENT_LABELS = ["role", "action", "outcome", "release", "semver", "engine", "edge", "step", "sensors", "reason"]
+EVENTS = Gauge("fleet_event_info", "Recent decisions and RETRAIN requests from the event log (value: time in ms)",
+               EVENT_LABELS)
+RELEASES = Gauge("fleet_release_status_info", "Lifecycle state of every release in MLflow", ["version", "semver", "status"])
+
+
+def event_labels(e):
+    """One event-log line -> the labels of fleet_event_info (Grafana's decision history table)."""
+    def text(v):
+        return "-" if v is None or v == "" or v == [] else (", ".join(v) if isinstance(v, list) else str(v))
+    return dict(role=text(e.get("role")), action=text(e.get("action")), outcome=text(e.get("outcome")),
+                release=text(e.get("release_version")), semver=text(e.get("semver")), engine=text(e.get("engine")),
+                edge=text(e.get("edge")), step=text(e.get("step")), sensors=text(e.get("sensors")),
+                reason=text(e.get("reason")))
+
+
+def show_recent_events(path, keep=200):
+    """Expose the latest events of the log, including the router's, as fleet_event_info."""
+    path = Path(path)
+    lines = path.read_text(encoding="utf-8").splitlines()[-keep:] if path.exists() else []
+    EVENTS.clear()
+    for line in lines:
+        try:
+            e = json.loads(line)
+            EVENTS.labels(**event_labels(e)).set(round(float(e["ts"]) * 1000))
+        except (ValueError, KeyError):
+            pass
 
 
 def release_monitor(client, version, cache):
@@ -56,10 +83,16 @@ def release_monitor(client, version, cache):
 
 
 def lifecycle(client):
-    """(production version, canary version or None) from MLflow."""
+    """(production version, canary version or None) from MLflow; also refreshes fleet_release_status_info."""
     prod = client.get_registered_model(MODEL_NAME).aliases.get("production")
-    canary = [v.version for v in client.search_model_versions(f"name = '{MODEL_NAME}'")
-              if v.tags.get("status") == "canary"]
+    versions = client.search_model_versions(f"name = '{MODEL_NAME}'")
+    rows = {(v.version, v.tags.get("semver", "-"), v.tags.get("status", "-")) for v in versions}
+    if rows != getattr(lifecycle, "shown", None):  # clear only on a change, so the board never flickers
+        RELEASES.clear()
+        lifecycle.shown = rows
+    for v in versions:
+        RELEASES.labels(v.version, v.tags.get("semver", "-"), v.tags.get("status", "-")).set(int(v.version))
+    canary = [v.version for v in versions if v.tags.get("status") == "canary"]
     return (int(prod) if prod else None), (int(max(canary, key=int)) if canary else None)
 
 
@@ -94,8 +127,11 @@ class Service:
         elif canary is not None and (shadow is None or shadow.version != canary):
             self.monitors["shadow"] = self.monitor_for(canary, "shadow")
             print(f"shadow monitor: release v{canary} (canary)", flush=True)
-        for gauge in (RELEASE, DECIDED, DECIDE_SECONDS):
-            gauge.clear()
+        running = {(role, m.version) for role, m in self.monitors.items()}
+        if running != getattr(self, "shown", None):  # clear only on a change, so the board never flickers
+            for gauge in (RELEASE, DECIDED, DECIDE_SECONDS):
+                gauge.clear()
+            self.shown = running
         for role, m in self.monitors.items():
             RELEASE.labels(role, str(m.version), m.semver).set(1)
 
@@ -109,6 +145,7 @@ class Service:
             DECIDED.labels(role).set(m.decided_step)
             for e in events:
                 self.record(e, mqtt_client)
+        show_recent_events(self.events_file)
 
     def record(self, event, mqtt_client):
         DECISIONS.labels(event["action"], event["role"]).inc()
