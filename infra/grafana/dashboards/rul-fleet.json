@@ -1,6 +1,6 @@
 {
   "uid": "rul-fleet",
-  "title": "RUL fleet: releases, edges and decisions",
+  "title": "Engine RUL · MLOps Overview",
   "tags": [
     "mlops",
     "rul"
@@ -8,17 +8,54 @@
   "timezone": "browser",
   "refresh": "10s",
   "time": {
-    "from": "now-30m",
+    "from": "now-6h",
     "to": "now"
   },
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
+  "graphTooltip": 0,
+  "templating": {
+    "list": [
+      {
+        "name": "source",
+        "label": "Source",
+        "type": "custom",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "query": "Active Monitor : active, Shadow Monitor : shadow, Router : router",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "hide": 0
+      },
+      {
+        "name": "decision",
+        "label": "Decision",
+        "type": "custom",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "query": "RETRAIN : RETRAIN.*, INVESTIGATE : INVESTIGATE, RECALIBRATE : RECALIBRATE, INSPECT ENGINE : INSPECT ENGINE, harm_confirmed : harm_confirmed",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "hide": 0
+      }
+    ]
+  },
   "panels": [
     {
       "id": 1,
       "type": "row",
-      "title": "Releases",
+      "title": "Deployment Overview",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -31,8 +68,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Production release",
-      "description": "Release whose monitor is active (MLflow alias production)",
+      "title": "Production Release",
+      "description": "The release designated for production in MLflow. In 2.0.0 (v6), 2.0.0 is the software release number and v6 is its MLflow registry version. During a canary rollout, individual edge nodes may already be running the candidate release.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -49,19 +86,24 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fleet_monitor_release_info{role=\"active\"}",
+          "expr": "fleet_release_status_info{status=\"production\"}",
           "refId": "A",
           "legendFormat": "{{semver}} (v{{version}})",
           "instant": true,
           "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "absent(up{job=\"fleet-monitor\"} == 1) or absent(fleet_release_status_info{status=\"production\"})",
+          "refId": "B",
+          "legendFormat": "Data unavailable",
+          "instant": true,
+          "range": false
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "-"
-        },
-        "overrides": []
-      },
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -71,16 +113,43 @@
           "values": false
         },
         "textMode": "name",
-        "colorMode": "none",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center"
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\(v\\d+\\)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Canary release (shadow monitor)",
-      "description": "Release in canary; its monitor runs in shadow, its decisions are only recorded",
+      "title": "Canary Release",
+      "description": "The release under evaluation during a staged rollout. Its shadow monitor records decisions for review. ‘No active canary’ means no release is currently under evaluation. ‘Data unavailable’ means the dashboard could not verify the current state.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -97,19 +166,35 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fleet_monitor_release_info{role=\"shadow\"}",
+          "expr": "fleet_release_status_info{status=\"canary\"}",
           "refId": "A",
           "legendFormat": "{{semver}} (v{{version}})",
           "instant": true,
           "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(up{job=\"fleet-monitor\"} == 1) and on() (count(fleet_release_status_info) > 0) unless on() count(fleet_release_status_info{status=\"canary\"})",
+          "refId": "B",
+          "legendFormat": "No active canary",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "absent(up{job=\"fleet-monitor\"} == 1) or absent(fleet_release_status_info)",
+          "refId": "C",
+          "legendFormat": "Data unavailable",
+          "instant": true,
+          "range": false
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "none"
-        },
-        "overrides": []
-      },
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -119,16 +204,43 @@
           "values": false
         },
         "textMode": "name",
-        "colorMode": "none",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center"
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\(v\\d+\\)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2A93B"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Edges connected to MQTT",
-      "description": "Out of 3 edges",
+      "title": "Latest Rollout",
+      "description": "During deployment, ‘1 of 3 nodes updated’ means one edge node reports the candidate release. After deployment, this panel shows the recorded outcome: ‘Promoted to production’ or ‘Failed’. Rollback completion is not recorded as a separate event, so a failed rollout is shown as ‘Failed’; the deployment table below shows the release each node is actually running.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -145,16 +257,157 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(edge_mqtt_connected)",
+          "expr": "label_replace((count by (version) (edge_release_info and on(version) fleet_release_status_info{status=\"canary\"}) or group by (version) (fleet_release_status_info{status=\"canary\"}) * 0) == 0, \"progress\", \"0 of 3 nodes updated\", \"\", \"\") or label_replace((count by (version) (edge_release_info and on(version) fleet_release_status_info{status=\"canary\"}) or group by (version) (fleet_release_status_info{status=\"canary\"}) * 0) == 1, \"progress\", \"1 of 3 nodes updated\", \"\", \"\") or label_replace((count by (version) (edge_release_info and on(version) fleet_release_status_info{status=\"canary\"}) or group by (version) (fleet_release_status_info{status=\"canary\"}) * 0) == 2, \"progress\", \"2 of 3 nodes updated\", \"\", \"\") or label_replace((count by (version) (edge_release_info and on(version) fleet_release_status_info{status=\"canary\"}) or group by (version) (fleet_release_status_info{status=\"canary\"}) * 0) == 3, \"progress\", \"3 of 3 nodes updated\", \"\", \"\")",
+          "refId": "A",
+          "legendFormat": "v{{version}} · {{progress}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(label_replace(label_replace(topk(1, fleet_release_status_info{status=~\"production|previous|retired|failed\"}), \"outcome\", \"Promoted to production\", \"status\", \"production|previous|retired\"), \"outcome\", \"Failed\", \"status\", \"failed\")) unless on() count(fleet_release_status_info{status=\"canary\"})",
+          "refId": "B",
+          "legendFormat": "v{{version}} · {{outcome}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "absent(up{job=\"fleet-monitor\"} == 1) or absent(fleet_release_status_info)",
+          "refId": "C",
+          "legendFormat": "Data unavailable",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*nodes updated"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2A93B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Promoted to production"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "MQTT Connection",
+      "description": "The number of edge nodes reporting an active connection to the MQTT broker. A value of 3 / 3 means all three nodes are connected. Recent prediction activity for each node appears in the deployment table below.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(last_over_time(edge_mqtt_connected[15s]))",
           "refId": "A",
           "legendFormat": "",
           "instant": true,
           "range": false
         }
       ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
+      },
       "fieldConfig": {
         "defaults": {
-          "noValue": "-",
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "suffix: / 3",
+          "decimals": 0,
+          "noValue": "No telemetry",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -163,7 +416,7 @@
                 "value": null
               },
               {
-                "color": "orange",
+                "color": "#F2A93B",
                 "value": 1
               },
               {
@@ -174,32 +427,19 @@
           }
         },
         "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center"
       }
     },
     {
-      "id": 5,
+      "id": 6,
       "type": "stat",
-      "title": "RETRAIN waiting",
-      "description": "1 while a RETRAIN request waits for a free pipeline",
+      "title": "Retraining Pending",
+      "description": "Shows whether a retraining request is waiting for the pipeline to become available. ‘Yes’ means a request is waiting. ‘No’ means the queue is empty, including while an earlier training job is running.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 15,
+        "x": 20,
         "y": 1,
         "w": 4,
         "h": 4
@@ -217,25 +457,6 @@
           "range": false
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "0",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -245,73 +466,67 @@
           "values": false
         },
         "textMode": "value",
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center"
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "Fleet time step decided",
-      "description": "Latest time step the active monitor has decided on",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
       },
-      "gridPos": {
-        "x": 19,
-        "y": 1,
-        "w": 5,
-        "h": 4
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
           },
-          "expr": "fleet_monitor_decided_step{role=\"active\"}",
-          "refId": "A",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "-"
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No",
+                  "color": "#8E8E8E",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Yes",
+                  "color": "#F2A93B",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "noValue": "Router not reporting"
         },
         "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "colorMode": "none",
-        "graphMode": "none",
-        "justifyMode": "center"
       }
     },
     {
       "id": 7,
+      "type": "row",
+      "title": "Release Registry & Edge Deployments",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 8,
       "type": "table",
-      "title": "Release lifecycle (MLflow)",
-      "description": "Every rul-release version and its state",
+      "title": "MLflow Release Registry",
+      "description": "Lists registered releases and their current lifecycle status. Rows are ordered by MLflow registry version, with the most recently registered release first. A release marked Ready has passed validation and is eligible for deployment.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 5,
-        "w": 9,
-        "h": 8
+        "y": 6,
+        "w": 12,
+        "h": 9
       },
       "targets": [
         {
@@ -319,7 +534,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fleet_release_status_info",
+          "expr": "label_replace(label_join(fleet_release_status_info, \"release\", \" (v\", \"semver\", \"version\"), \"release\", \"$1)\", \"release\", \"(.+)\")",
           "refId": "A",
           "legendFormat": "",
           "instant": true,
@@ -327,8 +542,57 @@
           "format": "table"
         }
       ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "release",
+                "status",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "release": 0,
+              "status": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "release": "Release",
+              "status": "Status",
+              "Value": "MLflow version"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "MLflow version",
+            "desc": true
+          }
+        ]
+      },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": false
+          },
+          "noValue": "No data"
+        },
         "overrides": [
           {
             "matcher": {
@@ -343,31 +607,38 @@
                     "type": "value",
                     "options": {
                       "production": {
+                        "text": "production",
                         "color": "green",
                         "index": 0
                       },
                       "canary": {
-                        "color": "yellow",
+                        "text": "canary",
+                        "color": "#F2A93B",
                         "index": 1
                       },
                       "ready": {
-                        "color": "blue",
+                        "text": "ready",
+                        "color": "#F2A93B",
                         "index": 2
                       },
                       "candidate": {
-                        "color": "text",
+                        "text": "candidate",
+                        "color": "#8E8E8E",
                         "index": 3
                       },
                       "previous": {
-                        "color": "semi-dark-green",
+                        "text": "previous",
+                        "color": "#8E8E8E",
                         "index": 4
                       },
-                      "failed": {
-                        "color": "red",
+                      "retired": {
+                        "text": "retired",
+                        "color": "#8E8E8E",
                         "index": 5
                       },
-                      "retired": {
-                        "color": "text",
+                      "failed": {
+                        "text": "failed",
+                        "color": "red",
                         "index": 6
                       }
                     }
@@ -385,7 +656,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "v"
+              "options": "MLflow version"
             },
             "properties": [
               {
@@ -395,57 +666,22 @@
             ]
           }
         ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "v",
-            "desc": true
-          }
-        ]
-      },
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "instance": true,
-              "job": true
-            },
-            "indexByName": {
-              "version": 0,
-              "semver": 1,
-              "status": 2,
-              "Value": 3
-            },
-            "renameByName": {
-              "version": "Version",
-              "semver": "Release",
-              "status": "Status",
-              "Value": "v"
-            }
-          }
-        }
-      ]
+      }
     },
     {
-      "id": 8,
+      "id": 9,
       "type": "table",
-      "title": "Release on each edge",
-      "description": "What each edge reports on its own metrics board",
+      "title": "Deployed Release by Edge Node",
+      "description": "The release reported by each edge node, listed in rollout order from edge3 to edge2 to edge1. ‘Predictions in Last 60s’ shows recent inference activity. Zero indicates no predictions were recorded in that interval. ‘No data’ indicates insufficient telemetry.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 9,
-        "y": 5,
-        "w": 7,
-        "h": 8
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 9
       },
       "targets": [
         {
@@ -453,123 +689,124 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "edge_release_info",
+          "expr": "max by (edge) (up{job=\"edges\"})",
           "refId": "A",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (edge, release) (label_replace(label_join(edge_release_info, \"release\", \" (v\", \"semver\", \"version\"), \"release\", \"$1)\", \"release\", \"(.+)\"))",
+          "refId": "B",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "round(sum by (edge) (increase(edge_predictions_total[60s])))",
+          "refId": "C",
           "legendFormat": "",
           "instant": true,
           "range": false,
           "format": "table"
         }
       ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "edge",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "edge",
+                "release",
+                "Value #C"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "edge": 0,
+              "release": 1,
+              "Value #C": 2
+            },
+            "renameByName": {
+              "edge": "Edge Node",
+              "release": "Deployed Release",
+              "Value #C": "Predictions in Last 60s"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Edge Node",
+            "desc": true
+          }
+        ]
+      },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": false
+          },
+          "noValue": "No data"
+        },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "v"
+              "options": "Predictions in Last 60s"
             },
             "properties": [
               {
-                "id": "custom.hidden",
-                "value": true
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
               }
             ]
           }
         ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "Edge",
-            "desc": false
-          }
-        ]
-      },
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "instance": true,
-              "job": true
-            },
-            "indexByName": {
-              "edge": 0,
-              "semver": 1,
-              "version": 2,
-              "Value": 3
-            },
-            "renameByName": {
-              "edge": "Edge",
-              "semver": "Release",
-              "version": "Version",
-              "Value": "v"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": 9,
-      "type": "bargauge",
-      "title": "Monitor decisions",
-      "description": "Decisions since the fleet monitor started, by type and monitor role",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 16,
-        "y": 5,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (action, role) (fleet_decisions_total)",
-          "refId": "A",
-          "legendFormat": "{{action}} ({{role}})",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "decimals": 0,
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
       }
     },
     {
       "id": 10,
       "type": "row",
-      "title": "Edges",
+      "title": "Monitor Decisions & Retraining Requests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 15,
         "w": 24,
         "h": 1
       },
@@ -577,307 +814,18 @@
     },
     {
       "id": 11,
-      "type": "timeseries",
-      "title": "Predictions per second",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 14,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (edge) (rate(edge_predictions_total[1m]))",
-          "refId": "A",
-          "legendFormat": "{{edge}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 12,
-      "type": "timeseries",
-      "title": "Prediction errors per minute",
-      "description": "Readings that did not produce a finite remaining life",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 8,
-        "y": 14,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (edge) (rate(edge_errors_total[5m])) * 60",
-          "refId": "A",
-          "legendFormat": "{{edge}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "timeseries",
-      "title": "Prediction time p95",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 16,
-        "y": 14,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.95, sum by (edge, le) (rate(edge_prediction_seconds_bucket[5m])))",
-          "refId": "A",
-          "legendFormat": "{{edge}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 14,
-      "type": "timeseries",
-      "title": "Seconds since the last reading",
-      "description": "Fresh activity: grows when an edge stops receiving readings",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 22,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "time() - edge_last_message_timestamp_seconds",
-          "refId": "A",
-          "legendFormat": "{{edge}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 15,
-      "type": "timeseries",
-      "title": "Telemetry reaching the fleet monitor",
-      "description": "Messages per second forwarded by each edge",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 8,
-        "y": 22,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (edge) (rate(fleet_telemetry_total[1m]))",
-          "refId": "A",
-          "legendFormat": "{{edge}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 16,
-      "type": "timeseries",
-      "title": "Monitor decision run time",
-      "description": "Time the active and shadow monitors take to decide on the fleet history",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 16,
-        "y": 22,
-        "w": 8,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "fleet_monitor_decide_seconds",
-          "refId": "A",
-          "legendFormat": "{{role}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 17,
-      "type": "row",
-      "title": "Decision history",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 30,
-        "w": 24,
-        "h": 1
-      },
-      "panels": []
-    },
-    {
-      "id": 18,
       "type": "table",
-      "title": "Decisions and RETRAIN requests",
-      "description": "From the event log: active and shadow monitor decisions, and what the decision router did with each RETRAIN (pending, sent, duplicate)",
+      "title": "Decision & Retraining Request History",
+      "description": "Records what the fleet monitors detected and how the router handled retraining requests. Active Monitor decisions can trigger action. Shadow Monitor decisions are recorded for evaluation. Router events show whether a retraining request was queued, sent to Jenkins, or identified as a duplicate.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 16,
         "w": 24,
-        "h": 12
+        "h": 14
       },
       "targets": [
         {
@@ -885,7 +833,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "fleet_event_info",
+          "expr": "((label_replace(label_join(label_replace(fleet_event_info{role=~\"$source\", action=~\"$decision\", role!=\"router\"}, \"event\", \"$1\", \"action\", \"(.+)\"), \"monitor_release\", \" (v\", \"semver\", \"release\"), \"monitor_release\", \"$1)\", \"monitor_release\", \"(.+)\")) >= $__from <= $__to) or ((label_replace(label_replace(fleet_event_info{role=~\"$source\", action=~\"$decision\", role=\"router\"}, \"event\", \"RETRAIN request · $1\", \"outcome\", \"(.+)\"), \"monitor_release\", \"-\", \"\", \"\")) >= $__from <= $__to)",
           "refId": "A",
           "legendFormat": "",
           "instant": true,
@@ -893,13 +841,99 @@
           "format": "table"
         }
       ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Value",
+                "role",
+                "event",
+                "reason",
+                "monitor_release",
+                "edge",
+                "engine",
+                "sensors",
+                "step",
+                "outcome"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "Value": 0,
+              "role": 1,
+              "event": 2,
+              "reason": 3,
+              "monitor_release": 4,
+              "edge": 5,
+              "engine": 6,
+              "sensors": 7,
+              "step": 8,
+              "outcome": 9
+            },
+            "renameByName": {
+              "Value": "Event Time",
+              "role": "Source",
+              "event": "Decision / Event",
+              "reason": "Reason",
+              "monitor_release": "Monitor Release",
+              "edge": "Edge Node",
+              "engine": "Engine ID",
+              "sensors": "Sensors",
+              "step": "Simulation Step",
+              "outcome": "Request Status"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Event Time",
+            "desc": true
+          }
+        ]
+      },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": false
+          },
+          "noValue": "No data"
+        },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Monitor"
+              "options": "Event Time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Source"
             },
             "properties": [
               {
@@ -909,15 +943,18 @@
                     "type": "value",
                     "options": {
                       "active": {
+                        "text": "Active Monitor",
                         "color": "blue",
                         "index": 0
                       },
                       "shadow": {
+                        "text": "Shadow Monitor",
                         "color": "purple",
                         "index": 1
                       },
                       "router": {
-                        "color": "orange",
+                        "text": "Router",
+                        "color": "#F2A93B",
                         "index": 2
                       }
                     }
@@ -935,16 +972,83 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "When"
+              "options": "Source"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "dateTimeAsIso"
-              },
+                "id": "custom.width",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Decision / Event"
+            },
+            "properties": [
               {
                 "id": "custom.width",
-                "value": 170
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reason"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Monitor Release"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Edge Node"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Engine ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
               }
             ]
           },
@@ -955,62 +1059,44 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 260
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Simulation Step"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Request Status"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
               }
             ]
           }
         ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "When",
-            "desc": true
-          }
-        ]
-      },
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "instance": true,
-              "job": true
-            },
-            "indexByName": {
-              "Value": 0,
-              "role": 1,
-              "action": 2,
-              "outcome": 3,
-              "release": 4,
-              "semver": 5,
-              "engine": 6,
-              "edge": 7,
-              "step": 8,
-              "sensors": 9,
-              "reason": 10
-            },
-            "renameByName": {
-              "Value": "When",
-              "role": "Monitor",
-              "action": "Decision",
-              "outcome": "Request",
-              "release": "Release (v)",
-              "semver": "Monitor release",
-              "engine": "Engine",
-              "edge": "Edge",
-              "step": "Time step",
-              "sensors": "Sensors",
-              "reason": "Reason"
-            }
-          }
-        }
-      ]
+      }
     }
   ]
 }
