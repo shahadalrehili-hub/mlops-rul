@@ -1,0 +1,43 @@
+quantity,value
+Figure 2: LightGBM seed-0 test RMSE,12.08
+Figure 2: XGBoost seed-0 test RMSE,12.08
+Figure 2: LSTM seed-0 test RMSE,14.22
+Figure 2: engines shown,"95, 97, 17, 49"
+Figure 3b conditions: mean RETRAIN step after t0,31.7
+Figure 3b conditions: held changes at RETRAIN per run,3 3 3 3 3 3 3 3 3 3
+Figure 3b conditions: runs with RETRAIN at the third held change,10 of 10
+Figure 3b conditions: mean held changes at RETRAIN,3.0
+Figure 3b conditions: mean new engines entered at RETRAIN,6.3
+Figure 3b conditions: FD001 engines with a held change,0
+Figure 3b fault_mode: mean RETRAIN step after t0,86.9
+Figure 3b fault_mode: held changes at RETRAIN per run,4 4 5 4 5 3 4 5 4 5
+Figure 3b fault_mode: runs with RETRAIN at the third held change,1 of 10
+Figure 3b fault_mode: mean held changes at RETRAIN,4.3
+Figure 3b fault_mode: mean new engines entered at RETRAIN,15.0
+Figure 3b fault_mode: FD001 engines with a held change,0
+Figure 3b conditions_fault: mean RETRAIN step after t0,32.8
+Figure 3b conditions_fault: held changes at RETRAIN per run,3 4 3 3 3 3 3 3 3 3
+Figure 3b conditions_fault: runs with RETRAIN at the third held change,9 of 10
+Figure 3b conditions_fault: mean held changes at RETRAIN,3.1
+Figure 3b conditions_fault: mean new engines entered at RETRAIN,6.9
+Figure 3b conditions_fault: FD001 engines with a held change,0
+"Figure 4: PSI on sensors, default settings",184.6
+"Figure 4: PSI on sensors, calibrated settings",0.2
+"Figure 4: PSI on twin residuals, default settings",0.0
+"Figure 4: PSI on twin residuals, calibrated settings",0.3
+"Figure 4: DDM, immediate labels (oracle), default settings",4.6
+"Figure 4: DDM, immediate labels (oracle), calibrated settings",0.1
+"Figure 4: DDM, delayed labels pooled, default settings",15.4
+"Figure 4: DDM, delayed labels pooled, calibrated settings",0.7
+"Figure 4: DDM, delayed labels per engine, default settings",0.0
+"Figure 4: DDM, delayed labels per engine, calibrated settings",0.0
+"Figure 4: ADWIN, immediate labels (oracle), default settings",9.6
+"Figure 4: ADWIN, immediate labels (oracle), calibrated settings",1.8
+"Figure 4: ADWIN, delayed labels pooled, default settings",51.6
+"Figure 4: ADWIN, delayed labels pooled, calibrated settings",13.8
+"Figure 4: ADWIN, delayed labels per engine, default settings",0.0
+"Figure 4: ADWIN, delayed labels per engine, calibrated settings",0.0
+"Figure 5 (a) Clean engine, robust model: sensors above the limit (first flight)",none
+"Figure 5 (b) T50 drift, robust model: sensors above the limit (first flight)",T50 29
+"Figure 5 (c) T50 drift, ridge twin: sensors above the limit (first flight)",T24 135; T30 194; T50 28; P30 123; Nf 120; Nc 183; Ps30 82; phi 89; NRf 111; BPR 64; htBleed 184; W31 120; W32 216
+Figure 5: engine,49
