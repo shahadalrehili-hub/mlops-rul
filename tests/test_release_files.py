@@ -1,4 +1,3 @@
-"""Release checks: the release folder is complete, loads, and predicts valid values."""
 import json
 
 import numpy as np

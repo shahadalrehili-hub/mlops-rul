@@ -1,4 +1,3 @@
-"""Unit tests: edge telemetry and metrics board."""
 from prometheus_client import REGISTRY
 
 from edge import board

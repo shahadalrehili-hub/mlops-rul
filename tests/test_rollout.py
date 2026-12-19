@@ -1,4 +1,3 @@
-"""Unit tests: staged rollout order, edge checks, rollback and release states (no cluster needed)."""
 import pytest
 
 from mlops import rollout as R
@@ -6,7 +5,6 @@ from tests.test_lifecycle import FakeRegistry, release
 
 
 class FakeCluster:
-    """Edge Deployments in memory; an edge 'breaks' when deployed with the drill broker."""
 
     def __init__(self, version=1):
         self.images = {e: R.image_for(version) for e in R.ORDER}
@@ -31,7 +29,6 @@ class FakeCluster:
 
 
 def fake_check(cluster, unhealthy=()):
-    """Edge checks against the fake cluster: an edge passes if it runs the version and has its broker."""
     def check(_cluster, edge, version):
         healthy = edge not in unhealthy and cluster.brokers[edge] == R.BROKER
         if R.version_of(cluster.images[edge]) == version and healthy:
@@ -68,7 +65,6 @@ def test_rollout_goes_edge3_edge2_edge1_and_promotes():
 def test_failure_on_second_edge_rolls_back_every_updated_edge():
     reg, cluster = setup(), FakeCluster()
     assert not R.rollout(reg, cluster, 2, drill="edge2", check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)
-    # edge3 and edge2 were updated, then restored newest first; edge1 was never touched
     assert cluster.calls == [("edge3", 2), ("edge2", 2), ("edge2", 1), ("edge3", 1)]
     assert set(cluster.images.values()) == {R.image_for(1)}
     assert set(cluster.brokers.values()) == {R.BROKER}
@@ -96,7 +92,7 @@ def test_unhealthy_fleet_aborts_before_any_change():
 def test_only_a_ready_release_is_rolled_out():
     reg, cluster = setup(), FakeCluster()
     with pytest.raises(R.RolloutAborted):
-        R.rollout(reg, cluster, 1, check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)  # already production
+        R.rollout(reg, cluster, 1, check=fake_check(cluster), monitor_check=monitor_ok, log=lambda m: None)
 
 
 def board(version=2, done=0, errors=0, mqtt=1):

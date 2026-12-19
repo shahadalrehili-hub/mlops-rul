@@ -1,12 +1,8 @@
-// Staged rollout of a release: edge3 -> edge2 -> edge1, rolled back if any edge fails its checks.
-// Job "rollout" in Jenkins, Script Path: Jenkinsfile.rollout (Build with Parameters).
-// Needs on this Mac: the fleet simulator (fresh predictions on every edge) and the fleet monitor
-// (the release's monitor must run in shadow during the canary before the release becomes production).
 pipeline {
     agent any
 
     options {
-        disableConcurrentBuilds()    // one rollout at a time
+        disableConcurrentBuilds()
     }
 
     parameters {
@@ -18,9 +14,9 @@ pipeline {
     environment {
         PYTHON              = '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'
         MLFLOW_TRACKING_URI = 'http://localhost:5001'
-        PATH                = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"   // docker, kubectl
+        PATH                = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"
         KUBECONFIG          = "${env.HOME}/.kube/k3s.yaml"
-        REGISTRY_PUSH       = 'localhost:5002'      // the image registry as seen from this Mac
+        REGISTRY_PUSH       = 'localhost:5002'
     }
 
     stages {
@@ -37,8 +33,6 @@ pipeline {
 
         stage('Build edge image') {
             steps {
-                // Image tags: v<MLflow version> and the semver. The edges get the image by its digest
-                // (looked up by the rollout), so an old image cached under the same tag is never used.
                 sh '''
                     . .venv/bin/activate
                     test -n "$VERSION" || { echo "VERSION is required"; exit 1; }

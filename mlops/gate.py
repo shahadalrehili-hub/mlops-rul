@@ -1,18 +1,3 @@
-"""Quality gate for a retrained release: is it at least as good on the old engines and better on the new ones?
-
-    python -m mlops.gate --version 3
-    python -m mlops.gate --version 3 --max-regression 0.5 --min-gain 0.5
-
-Reads the test scores registered with the release (from retrain_report.json, see register_release):
-  FD001_test_rmse / FD001_baseline_rmse   the new / the production model on the original engines
-  FDxxx_test_rmse / FDxxx_baseline_rmse   the same on the engines of the new kind
-Passes when
-  FD001:  new - production <= max_regression   (no real loss on the original fleet)
-  FDxxx:  production - new  > min_gain         (a real improvement where the fleet changed)
-and the release check passes (it loads and predicts valid remaining lives on the sample messages).
-candidate -> ready if it passes, candidate -> failed (with the reason) if not.
-The thresholds are in flights of RMSE (default 0.5 both), to be confirmed with the model owner.
-"""
 import argparse
 import json
 import os
@@ -22,7 +7,6 @@ BASE = "FD001"
 
 
 def evaluate(metrics, max_regression=0.5, min_gain=0.5):
-    """(passed, lines) from the registered metrics of a retrained release."""
     lines, ok = [], True
     new_kinds = sorted(k.split("_")[0] for k in metrics if k.endswith("_baseline_rmse") and not k.startswith(BASE))
     if f"{BASE}_baseline_rmse" not in metrics or not new_kinds:

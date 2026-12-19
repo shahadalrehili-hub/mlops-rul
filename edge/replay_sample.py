@@ -1,10 +1,3 @@
-"""Replay Abeer's sample messages through the notebook and the model, and print one engine's predictions.
-
-    python3 -m edge.replay_sample                 # engine 1, release fetched into build/edge-model
-    python3 -m edge.replay_sample --engine 5
-    python3 -m edge.replay_sample --board         # also write every prediction on the board, then
-                                                  # keep it open at http://localhost:8000/metrics
-"""
 import argparse
 import json
 import os

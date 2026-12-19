@@ -1,12 +1,8 @@
-// Retraining pipeline: started by the decision router when the fleet monitor decides RETRAIN
-// (or by hand: Build with Parameters). Job "retrain" in Jenkins, Script Path: Jenkinsfile.retrain
-// Production release -> retrain on FD001 + new data (Abeer's p7.retrain_new: model and monitor)
-// -> register as a MINOR version -> gate + release check -> staged rollout (job "rollout").
 pipeline {
     agent any
 
     options {
-        disableConcurrentBuilds()    // one retrain at a time
+        disableConcurrentBuilds()
     }
 
     parameters {
@@ -80,7 +76,7 @@ pipeline {
         }
 
         stage('Staged rollout') {
-            when { expression { params.ROLLOUT != false } }   // also on the first run, before Jenkins knows the parameter
+            when { expression { params.ROLLOUT != false } }
             steps {
                 script {
                     def version = readFile('build/registered_version').trim()

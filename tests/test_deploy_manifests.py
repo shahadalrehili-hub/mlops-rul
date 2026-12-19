@@ -1,4 +1,3 @@
-"""Deployment manifests: one edge service per node, all on the same release image."""
 from pathlib import Path
 
 import yaml

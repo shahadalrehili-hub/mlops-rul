@@ -1,4 +1,3 @@
-"""Unit tests: RETRAIN reaches Jenkins once, only from the active monitor, and waits while the pipeline is busy."""
 from fleet.router import Router
 
 
@@ -44,7 +43,7 @@ def test_one_retrain_per_production_release(tmp_path):
     router.on_event(retrain(step=267))
     router.on_event(retrain(step=400))
     assert len(jenkins.builds) == 1 and log[-1] == "duplicate"
-    router.on_event(retrain(release=3, step=900))  # the new production release may ask again
+    router.on_event(retrain(release=3, step=900))
     assert len(jenkins.builds) == 2
 
 

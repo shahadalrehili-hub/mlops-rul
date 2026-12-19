@@ -1,18 +1,3 @@
-"""Fleet monitor service on the Mac: telemetry from all edges in, monitor decisions out.
-
-    python -m fleet.service
-
-Which monitor runs follows the release lifecycle in MLflow (checked every 15 s):
-  active  the monitor of the 'production' release; its decisions are acted on
-  shadow  the monitor of the release in 'canary', if any; its decisions are only recorded
-When a canary release becomes production, its shadow monitor becomes the active one.
-
-Inputs (MQTT):  telemetry/<edge>/<engine_id>   readings + predictions forwarded by the edges
-                labels/<engine_id>             an engine's true end of life, once it has failed
-                fleet/run                      a new fleet run started (simulation restarted): start over
-Outputs:        fleet/events/<role>            one message per decision (also appended to the event log)
-                http://<mac>:8010/metrics      board for Prometheus and for the rollout's monitor check
-"""
 import argparse
 import json
 import os
@@ -45,7 +30,6 @@ RELEASES = Gauge("fleet_release_status_info", "Lifecycle state of every release 
 
 
 def event_labels(e):
-    """One event-log line -> the labels of fleet_event_info (Grafana's decision history table)."""
     def text(v):
         return "-" if v is None or v == "" or v == [] else (", ".join(v) if isinstance(v, list) else str(v))
     return dict(role=text(e.get("role")), action=text(e.get("action")), outcome=text(e.get("outcome")),
@@ -55,7 +39,6 @@ def event_labels(e):
 
 
 def show_recent_events(path, keep=200):
-    """Expose the latest events of the log, including the router's, as fleet_event_info."""
     path = Path(path)
     lines = path.read_text(encoding="utf-8").splitlines()[-keep:] if path.exists() else []
     EVENTS.clear()
@@ -68,7 +51,6 @@ def show_recent_events(path, keep=200):
 
 
 def release_monitor(client, version, cache):
-    """Download one release from MLflow (once) and load its monitor."""
     import mlflow
     folder = Path(cache) / f"v{version}"
     if not folder.exists():
@@ -83,11 +65,10 @@ def release_monitor(client, version, cache):
 
 
 def lifecycle(client):
-    """(production version, canary version or None) from MLflow; also refreshes fleet_release_status_info."""
     prod = client.get_registered_model(MODEL_NAME).aliases.get("production")
     versions = client.search_model_versions(f"name = '{MODEL_NAME}'")
     rows = {(v.version, v.tags.get("semver", "-"), v.tags.get("status", "-")) for v in versions}
-    if rows != getattr(lifecycle, "shown", None):  # clear only on a change, so the board never flickers
+    if rows != getattr(lifecycle, "shown", None):
         RELEASES.clear()
         lifecycle.shown = rows
     for v in versions:
@@ -100,21 +81,21 @@ class Service:
     def __init__(self, client, cache, events_file):
         self.client, self.cache, self.events_file = client, cache, Path(events_file)
         self.history, self.lock = FleetHistory(), threading.Lock()
-        self.monitors = {}  # role -> FleetMonitor
+        self.monitors = {}
         self.run = None
 
     def monitor_for(self, version, role):
         semver = self.client.get_model_version(MODEL_NAME, str(version)).tags.get("semver", "unknown")
         m = FleetMonitor(self.history, release_monitor(self.client, version, self.cache), version, semver, role)
         with self.lock:
-            m.new_events(publish=False)  # the past is not news to a monitor that takes over mid-stream
+            m.new_events(publish=False)
         return m
 
     def follow_lifecycle(self):
         prod, canary = lifecycle(self.client)
         active, shadow = self.monitors.get("active"), self.monitors.get("shadow")
         if prod is not None and (active is None or active.version != prod):
-            if shadow is not None and shadow.version == prod:  # canary promoted: shadow takes over
+            if shadow is not None and shadow.version == prod:
                 shadow.role, self.monitors["active"] = "active", shadow
                 self.monitors.pop("shadow")
             else:
@@ -128,7 +109,7 @@ class Service:
             self.monitors["shadow"] = self.monitor_for(canary, "shadow")
             print(f"shadow monitor: release v{canary} (canary)", flush=True)
         running = {(role, m.version) for role, m in self.monitors.items()}
-        if running != getattr(self, "shown", None):  # clear only on a change, so the board never flickers
+        if running != getattr(self, "shown", None):
             for gauge in (RELEASE, DECIDED, DECIDE_SECONDS):
                 gauge.clear()
             self.shown = running
@@ -201,7 +182,7 @@ def main():
                     svc.history.add(m)
                     TELEMETRY.labels(m.get("edge", "unknown")).inc()
                     LAST_TELEMETRY.set(time.time())
-        except Exception as e:  # one bad message must not stop the monitor
+        except Exception as e:
             print(f"skipped a message on {msg.topic}: {type(e).__name__}: {e}", flush=True)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="fleet-monitor")
@@ -215,7 +196,7 @@ def main():
         if time.monotonic() >= next_check:
             try:
                 svc.follow_lifecycle()
-            except Exception as e:  # MLflow briefly unavailable: keep the monitors we have
+            except Exception as e:
                 print(f"could not read the release lifecycle: {type(e).__name__}: {e}", flush=True)
             next_check = time.monotonic() + 15
         svc.decide(client)

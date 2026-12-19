@@ -1,4 +1,3 @@
-"""The live fleet monitor makes the same decisions as Abeer's offline monitor on the same fleet."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -41,7 +40,7 @@ def test_live_decisions_match_the_offline_monitor(data_dir):
     history = FleetHistory()
     fleet = FleetMonitor(history, mon, 1, "1.0.0")
     events = []
-    for step, group in df.assign(pred=pred).groupby("step", sort=True):  # flight by flight, as the edges send it
+    for step, group in df.assign(pred=pred).groupby("step", sort=True):
         for row in group.itertuples(index=False):
             history.add(telemetry(row, row.pred))
         for engine, r in end[end["at"] == step].iterrows():

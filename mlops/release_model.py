@@ -1,8 +1,3 @@
-"""MLflow pyfunc wrapper for a release folder (model-from-code).
-
-The release folder holds deployed.json, the model file (LightGBM or XGBoost) and its fitted
-pipeline, plus the monitor. predict() takes sensor messages as a table and returns RUL per row.
-"""
 import mlflow
 import numpy as np
 import pandas as pd

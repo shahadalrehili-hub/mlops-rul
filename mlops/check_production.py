@@ -1,11 +1,3 @@
-"""Check the release that is (or is about to be) in service: it loads and its predictions are valid.
-
-    python -m mlops.check_production
-
-Checks 'rul-release@production', or the newest ready release while nothing is in production yet.
-Jenkins runs this on every build and records the result as the version tag 'last_check'.
-check_model() is also used before a release is promoted.
-"""
 import argparse
 import os
 from pathlib import Path
@@ -22,7 +14,6 @@ SAMPLE = ROOT / "results" / "03_drift" / "stream_messages_sample.jsonl"
 
 
 def check_model(model_uri, sample=SAMPLE):
-    """Load a registered release and run it on the sample messages. True if every check passes."""
     model = mlflow.pyfunc.load_model(model_uri)
     df = messages_to_frame(Path(sample).read_text().splitlines())
     p = np.asarray(model.predict(df), dtype=float)

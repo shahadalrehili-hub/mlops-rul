@@ -1,18 +1,3 @@
-"""Engineer release (PATCH or MAJOR): the production model and monitor as a new version, without retraining.
-
-    python -m mlops.release --bump patch --note "edge service: faster telemetry"
-    python -m mlops.release --bump major --note "new message format"
-
-MINOR versions come from the retrain pipeline (a RETRAIN decision); PATCH and MAJOR are chosen by an
-engineer for changes that do not retrain the model: edge or pipeline code, libraries, monitor settings,
-or a change that breaks compatibility. The new version records the current git commit.
-
-  1. download the production release (model + monitor) from MLflow
-  2. register it with the bumped semver                     -> candidate
-  3. release check: it loads and predicts valid remaining lives -> ready (or failed)
-There is no gate: the model is the production one, so there is nothing to compare.
-Rolling it out is the rollout job's work (Jenkins 'release' starts it when ROLLOUT is ticked).
-"""
 import argparse
 import os
 import shutil

@@ -1,12 +1,3 @@
-"""Fleet monitor: a release's monitor (Abeer's twin + CUSUM + PSI + DDM) run on live fleet data.
-
-Its inputs are what the Mac really receives:
-  telemetry  one reading + prediction per engine per flight, forwarded by the edges
-  labels     an engine's true end of life, known only once it has failed (maintenance record)
-Every few seconds the monitor decides on the whole fleet history so far. Its rules are causal
-(each decision only uses data up to its own time step), so every run repeats the earlier events
-and may add new ones; only the new ones are reported.
-"""
 import time
 
 import numpy as np
@@ -21,16 +12,14 @@ REASONS = {
 
 
 def telemetry_row(t):
-    """Telemetry message -> one row in Abeer's column names (unit, step, cycle, op1.., s1..)."""
     row = dict(unit=int(t["engine_id"]), step=int(t["time_step"]), cycle=int(t["flight"]),
                pred=float(t["predicted_rul"]), edge=t.get("edge"))
     row.update({k: float(v) for k, v in t["settings"].items()})
-    row.update({k.split("_")[0]: float(v) for k, v in t["sensors"].items()})  # s4_T50 -> s4
+    row.update({k.split("_")[0]: float(v) for k, v in t["sensors"].items()})
     return row
 
 
 class FleetHistory:
-    """Everything the fleet has reported so far; shared by the active and the shadow monitor."""
 
     def __init__(self, max_rows=60000, keep_steps=600):
         self.rows, self.labels = [], {}
@@ -38,7 +27,6 @@ class FleetHistory:
         self.generation = 0
 
     def reset(self):
-        """A new fleet run (the simulation was restarted): forget the old fleet."""
         self.rows, self.labels = [], {}
         self.generation += 1
 
@@ -48,11 +36,9 @@ class FleetHistory:
             self.forget_old_engines()
 
     def add_label(self, engine_id, failed_after_flight, step):
-        """True end of life of one engine, received at time step `step`."""
         self.labels[int(engine_id)] = (int(failed_after_flight), int(step))
 
     def forget_old_engines(self):
-        """Bound memory: drop engines that stopped reporting long ago (their events are already out)."""
         last = {}
         for r in self.rows:
             last[r["unit"]] = max(last.get(r["unit"], -1), r["step"])
@@ -62,7 +48,7 @@ class FleetHistory:
         self.labels = {u: v for u, v in self.labels.items() if u not in gone}
 
     def frame(self):
-        df = pd.DataFrame(self.rows).drop_duplicates(["unit", "step"], keep="last")  # MQTT may redeliver
+        df = pd.DataFrame(self.rows).drop_duplicates(["unit", "step"], keep="last")
         return df.sort_values(["step", "unit"]).reset_index(drop=True)
 
 
@@ -77,7 +63,6 @@ class FleetMonitor:
         return self.history.labels
 
     def state(self):
-        """The fleet history in the form Abeer's decider reads (as in p7.closed_loop.prepare)."""
         if not self.history.rows:
             return None
         df = self.history.frame()
@@ -85,14 +70,13 @@ class FleetMonitor:
         s = self.mon["pipe"].transform(df.iloc[order])[1]
         sm = np.empty_like(s)
         sm[order] = s
-        live = (df.step >= 0).to_numpy()  # earlier flights only build each engine's history
+        live = (df.step >= 0).to_numpy()
         df, sm = df[live].reset_index(drop=True), sm[live]
         if df.empty:
             return None
         return dict(df=df.assign(after=False, fault=""), sm=sm, steps=df.step.to_numpy())
 
     def engine_errors(self, st):
-        """Mean |prediction error| of each engine whose label has arrived, in order of arrival."""
         df = st["df"]
         known = df[df.unit.isin(self.labels)]
         if known.empty:
@@ -112,9 +96,7 @@ class FleetMonitor:
                 ("DDM", "delayed, per engine"): DR.ddm_alarms(e, arrive, p["thr_eng"], p["ddm_eng"]) if len(e) else []}
 
     def new_events(self, publish=True):
-        """Decide on the history so far; return the events not reported before.
-        publish=False marks them as reported without returning them (a monitor taking over mid-stream)."""
-        if self.generation != self.history.generation:  # a new fleet history: start over
+        if self.generation != self.history.generation:
             self.reported, self.generation = set(), self.history.generation
         st = self.state()
         if st is None:

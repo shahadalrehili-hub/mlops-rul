@@ -1,9 +1,3 @@
-"""The edge's metrics board, read by Prometheus at http://<edge>:8000/metrics.
-
-Prometheus pulls this page every 15 seconds. Besides the latest prediction per engine, it shows
-whether the service is healthy right now: MQTT connection, messages, predictions, errors,
-prediction latency and the time of the last message, plus the release it serves.
-"""
 import time
 
 from prometheus_client import Counter, Gauge, Histogram, start_http_server
@@ -52,6 +46,5 @@ def set_connected(connected):
 
 
 def write(engine_id, flights_left):
-    """Message and prediction in one call (used by edge.replay_sample)."""
     record_message()
     record_prediction(engine_id, flights_left, 0.0)

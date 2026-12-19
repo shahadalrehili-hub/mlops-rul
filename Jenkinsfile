@@ -25,7 +25,6 @@ pipeline {
 
         stage('Tests') {
             steps {
-                // Unit tests, release checks and monitor decisions on simulated streams (pytest)
                 sh '''
                     . .venv/bin/activate
                     mkdir -p build

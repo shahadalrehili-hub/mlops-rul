@@ -1,24 +1,3 @@
-"""Staged rollout of a release to the edges: edge3 -> edge2 -> edge1.
-
-    python -m mlops.rollout --version 2
-    python -m mlops.rollout --version 2 --drill edge2     # acceptance test: break edge2, prove the rollback
-
-Before touching anything, every edge must be healthy and receiving traffic on its current release;
-otherwise the rollout is aborted and the release keeps its status (a broken fleet is not the release's fault).
-
-The release (status 'ready') becomes 'canary', then each edge in turn gets the new image and must pass:
-  1. ready      the new pod is up (kubectl rollout status)
-  2. version    the edge reports the intended release on its board
-  3. MQTT       the edge is connected to the broker
-  4. activity   fresh readings arrive and produce predictions, with no new errors
-                (a prediction is only counted when it is a finite number)
-While the canary runs, the fleet monitor on the Mac runs the release's monitor in shadow.
-After the last edge, one more check before production:
-  5. monitor    the release's monitor is loaded by the fleet monitor and keeps deciding on fresh data
-If any check fails, every edge updated so far gets its previous image back and the release becomes
-'failed' (tags failed_reason, failed_edge). If all edges pass, the release becomes 'production'
-and the old production release becomes 'previous'. During the rollout, production does not change.
-"""
 import argparse
 import json
 import os
@@ -31,13 +10,13 @@ import urllib.request
 from mlops import lifecycle as L
 
 ORDER = ["edge3", "edge2", "edge1"]
-REGISTRY = "192.168.64.1:5002"   # the image registry as seen from the edges
-REGISTRY_API = os.environ.get("REGISTRY_API", "http://localhost:5002")  # the same registry, from this Mac
+REGISTRY = "192.168.64.1:5002"
+REGISTRY_API = os.environ.get("REGISTRY_API", "http://localhost:5002")
 MANIFEST_TYPES = ", ".join(["application/vnd.oci.image.index.v1+json",
                             "application/vnd.docker.distribution.manifest.list.v2+json",
                             "application/vnd.docker.distribution.manifest.v2+json"])
 BROKER = "192.168.64.1"
-DRILL_BROKER = "192.0.2.1"       # TEST-NET address, never reachable: the drill's injected fault
+DRILL_BROKER = "192.0.2.1"
 CONTAINER = "rul-edge"
 MONITOR_BOARD = os.environ.get("FLEET_MONITOR_BOARD", "http://localhost:8010/metrics")
 
@@ -47,7 +26,6 @@ class RolloutAborted(Exception):
 
 
 def image_for(version, digest=None):
-    """Edge image of a release. With its digest, an edge can never run a stale image cached under the same tag."""
     return f"{REGISTRY}/rul-edge:v{version}" + (f"@{digest}" if digest else "")
 
 
@@ -57,7 +35,6 @@ def version_of(image):
 
 
 def registry_digest(version):
-    """Digest of rul-edge:v<version> in the registry (the image Jenkins has just pushed)."""
     req = urllib.request.Request(f"{REGISTRY_API}/v2/rul-edge/manifests/v{version}", method="HEAD",
                                  headers={"Accept": MANIFEST_TYPES})
     with urllib.request.urlopen(req, timeout=10) as r:
@@ -65,7 +42,6 @@ def registry_digest(version):
 
 
 def parse_board(text):
-    """Prometheus text -> {'name': value, 'name{labels}': value}."""
     out = {}
     for line in text.splitlines():
         if line and not line.startswith("#"):
@@ -78,7 +54,6 @@ def parse_board(text):
 
 
 def release_on_board(board):
-    """Release version an edge reports, from edge_release_info{version=...}."""
     for key in board:
         m = re.match(r'edge_release_info\{.*version="(\d+)"', key)
         if m:
@@ -88,7 +63,6 @@ def release_on_board(board):
 
 
 class Cluster:
-    """The edge Deployments, through kubectl (KUBECONFIG from the environment)."""
 
     def _kubectl(self, *args, check=True):
         return subprocess.run(["kubectl", *args], capture_output=True, text=True, check=check)
@@ -101,7 +75,6 @@ class Cluster:
                              "jsonpath={.spec.template.spec.containers[0].image}").stdout.strip()
 
     def deploy(self, edge, image, broker=BROKER):
-        """Image and broker changed together, so the edge restarts once."""
         patch = {"spec": {"template": {"spec": {"containers": [
             {"name": CONTAINER, "image": image, "env": [{"name": "MQTT_BROKER", "value": broker}]}]}}}}
         self._kubectl("patch", "deployment", f"rul-{edge}", "-p", json.dumps(patch))
@@ -122,7 +95,6 @@ def read_board(url, timeout=5):
 
 
 def check_edge(read, version, min_predictions=10, window=120, poll=5, sleep=time.sleep, clock=time.monotonic):
-    """Checks 2-4 on one edge's board. Returns (True, summary) or (False, reason)."""
     deadline, start, reason = clock() + window, None, "board unreachable"
     while True:
         try:
@@ -150,7 +122,6 @@ def check_edge(read, version, min_predictions=10, window=120, poll=5, sleep=time
 
 
 def check_monitor(read, role, version, min_steps=3, window=120, poll=5, sleep=time.sleep, clock=time.monotonic):
-    """Check 5 on the fleet monitor's board: the release's monitor runs in this role and keeps deciding."""
     deadline, start, reason = clock() + window, None, "fleet monitor board unreachable"
     while True:
         try:
@@ -176,25 +147,22 @@ def check_monitor(read, role, version, min_steps=3, window=120, poll=5, sleep=ti
 
 
 def fleet_monitor_check(role, version):
-    """Check 5 on the real fleet monitor (on this Mac)."""
     return check_monitor(lambda: read_board(MONITOR_BOARD), role, version)
 
 
 def edge_check(cluster, edge, version):
-    """Checks 2-4 on a real edge, read from its metrics board."""
     url = cluster.board_url(edge)
     return check_edge(lambda: read_board(url), version)
 
 
 def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check, monitor_check=fleet_monitor_check,
             log=print):
-    """Roll one ready release out edge by edge. Returns True on production, False after a rollback."""
     status = L.status(client, version)
     if status != "ready":
         raise RolloutAborted(f"v{version} is '{status}'; only a 'ready' release can be rolled out")
 
     previous = {edge: cluster.image(edge) for edge in order}
-    for edge in order:  # pre-flight: the fleet must be healthy before the release is judged
+    for edge in order:
         ok, msg = check(cluster, edge, version_of(previous[edge]))
         if not ok:
             raise RolloutAborted(f"{edge} is not healthy before the rollout: {msg}")
@@ -240,7 +208,6 @@ def rollout(client, cluster, version, order=ORDER, drill=None, check=edge_check,
 
 
 def restore(client, cluster, edges, previous, log=print):
-    """Rollback: every updated edge gets its previous image and the normal broker back."""
     for edge in reversed(edges):
         cluster.deploy(edge, previous[edge], BROKER)
         ready = cluster.wait_ready(edge)

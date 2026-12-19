@@ -1,11 +1,3 @@
-"""Send Abeer's sample messages to the MQTT broker, like engines reporting after each flight.
-
-Each engine belongs to one edge (engines 1, 4, 7 ... -> edge1; 2, 5, 8 ... -> edge2; 3, 6, 9 ... -> edge3),
-so its messages go to the topic engines/<edge>/<engine_id>.
-
-    python3 -m edge.publish_sample                 # broker on this Mac, one message every 0.2 s
-    python3 -m edge.publish_sample --delay 0.05
-"""
 import argparse
 import json
 import time

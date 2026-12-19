@@ -1,4 +1,3 @@
-"""Unit tests: sensor messages become the table the model pipeline expects."""
 import json
 
 import pytest

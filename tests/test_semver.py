@@ -1,4 +1,3 @@
-"""Unit tests: the next release number follows MAJOR.MINOR.PATCH."""
 from types import SimpleNamespace
 
 import pytest
@@ -26,7 +25,6 @@ def test_bump_from_the_latest_release(bump, expected):
 
 @pytest.mark.parametrize("bump, expected", [("patch", "1.2.1"), ("minor", "1.4.0"), ("major", "2.0.0")])
 def test_bump_from_production_skipping_numbers_already_taken(bump, expected):
-    # 1.3.0 was a retrain that failed its rollout; production is still 1.2.0
     versions = Versions("1.0.0", "1.0.1", "1.1.0", "1.2.0", "1.3.0", production="1.2.0")
     assert next_semver(versions, bump) == expected
 
