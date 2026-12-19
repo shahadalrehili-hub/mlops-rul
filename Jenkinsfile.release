@@ -1,7 +1,3 @@
-// Engineer release: PATCH or MAJOR without retraining (MINOR versions come from the retrain job).
-// Job "release" in Jenkins, Script Path: Jenkinsfile.release (Build with Parameters).
-// Production release -> new version with the bumped semver and this commit -> release check -> ready
-// -> staged rollout (job "rollout") if ROLLOUT is ticked.
 pipeline {
     agent any
 
@@ -46,7 +42,7 @@ pipeline {
         }
 
         stage('Staged rollout') {
-            when { expression { params.ROLLOUT != false } }   // also on the first run, before Jenkins knows the parameter
+            when { expression { params.ROLLOUT != false } }
             steps {
                 script {
                     def version = readFile('build/registered_version').trim()

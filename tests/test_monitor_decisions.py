@@ -1,4 +1,3 @@
-"""Integration tests: the release model and monitor decide correctly on simulated fleet streams."""
 import json
 import subprocess
 import sys

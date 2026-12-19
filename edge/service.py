@@ -1,15 +1,3 @@
-"""The edge service: sensor messages in, predictions and telemetry out.
-
-    python3 -m edge.service --edge edge3 --model build/edge-model          # on the Mac, for testing
-    python3 -m edge.service                                                 # in the Docker image
-
-Each edge serves its own group of engines and listens on engines/<edge>/#. For every message:
-  1. add it to the engine's history (the notebook)
-  2. predict the remaining flights (RUL) from that history with the release model
-  3. update the metrics board (http://<edge>:8000/metrics)
-  4. publish telemetry to telemetry/<edge>/<engine_id> for the fleet monitor on the Mac:
-     the reading, the prediction and the release that produced it
-"""
 import argparse
 import json
 import math
@@ -23,11 +11,10 @@ from edge import board
 from edge.notebook import Notebook
 from edge.predictor import Predictor
 
-READING_FIELDS = ("time_step", "engine_id", "flight", "settings", "sensors")  # never simulation ground truth
+READING_FIELDS = ("time_step", "engine_id", "flight", "settings", "sensors")
 
 
 def release_of(model_dir):
-    """MLflow version and semver written by edge.fetch_model next to the model."""
     folder = Path(model_dir)
     version = folder / "VERSION"
     semver = folder / "SEMVER"
@@ -36,7 +23,6 @@ def release_of(model_dir):
 
 
 def make_telemetry(edge, message, flights_left, version, semver):
-    """Telemetry for the fleet monitor: the reading as received, the prediction and its release."""
     out = {k: message[k] for k in READING_FIELDS if k in message}
     out.update(edge=edge, predicted_rul=round(float(flights_left), 2),
                model_version=version, semver=semver, published_at=round(time.time(), 3))
@@ -59,7 +45,7 @@ def main():
 
     def on_connect(client, userdata, flags, reason_code, properties):
         board.set_connected(True)
-        client.subscribe(topic, qos=1)  # here, so it subscribes again after a reconnect
+        client.subscribe(topic, qos=1)
         print(f"Connected to the broker at {a.broker}; listening on {topic}", flush=True)
 
     def on_disconnect(client, userdata, flags, reason_code, properties):
@@ -75,7 +61,7 @@ def main():
             seconds = time.perf_counter() - start
             if not math.isfinite(left):
                 raise ValueError(f"prediction is {left}")
-        except Exception as e:  # one bad message must not stop the service
+        except Exception as e:
             board.record_error()
             print(f"skipped a message on {msg.topic}: {type(e).__name__}: {e}", flush=True)
             return
@@ -89,7 +75,7 @@ def main():
     client.on_connect, client.on_disconnect, client.on_message = on_connect, on_disconnect, on_message
     board.set_connected(False)
     client.connect(a.broker, 1883)
-    client.loop_forever()  # reconnects by itself if the broker restarts
+    client.loop_forever()
 
 
 if __name__ == "__main__":

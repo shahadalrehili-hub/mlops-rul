@@ -1,8 +1,3 @@
-"""Sensor messages (JSON, one per engine per flight) -> the table the model pipeline expects.
-
-Same conversion as messages_to_frame() in examples/handoff_demo.py (Abeer's handoff package).
-Sensors are matched by NAME ('s4_T50' -> 's4'), never by position.
-"""
 import json
 
 import pandas as pd

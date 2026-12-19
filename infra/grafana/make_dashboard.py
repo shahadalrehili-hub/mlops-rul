@@ -1,11 +1,3 @@
-"""Write the Grafana dashboard 'Engine RUL · MLOps Overview' (dashboards/rul-fleet.json, uid rul-fleet).
-
-    python infra/grafana/make_dashboard.py
-
-Provisioned into Grafana from infra/grafana/dashboards (folder MLOps); Grafana reloads it within 30 s.
-Three rows: deployment overview, release registry and edge deployments, monitor decisions.
-Every value comes from the existing Prometheus metrics; no backend change is needed.
-"""
 import json
 from pathlib import Path
 
@@ -18,7 +10,6 @@ SOURCES = {"active": ("Active Monitor", BLUE), "shadow": ("Shadow Monitor", PURP
 panels, ids = [], iter(range(1, 100))
 
 
-# --- building blocks ----------------------------------------------------------------------------
 def target(expr, ref="A", legend="", table=False):
     t = {"datasource": DS, "expr": expr, "refId": ref, "legendFormat": legend, "instant": True, "range": False}
     if table:
@@ -32,13 +23,11 @@ def row(title, y):
 
 
 def text_color(name_regex, color):
-    """Colour the text of the series whose name matches."""
     return {"matcher": {"id": "byRegexp", "options": name_regex},
             "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": color}}]}
 
 
 def card(title, x, w, targets, description, text_mode="name", overrides=(), defaults=None):
-    """Compact stat card; colour goes on the text, never on the card background."""
     p = {"id": next(ids), "type": "stat", "title": title, "description": description, "datasource": DS,
          "gridPos": {"x": x, "y": 1, "w": w, "h": 4}, "targets": targets,
          "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
@@ -51,7 +40,6 @@ def card(title, x, w, targets, description, text_mode="name", overrides=(), defa
 
 
 def mapping(values):
-    """Value mappings: {raw: (text, colour)}."""
     return [{"type": "value", "options": {k: {"text": t, "color": c, "index": i}
                                           for i, (k, (t, c)) in enumerate(values.items())}}]
 
@@ -70,7 +58,6 @@ def coloured_text(name, values):
 
 
 def table(title, x, y, w, h, targets, order, transformations_extra=(), overrides=(), description="", sort=None):
-    """Table from instant queries; `order` maps field -> column title, in display order."""
     p = {"id": next(ids), "type": "table", "title": title, "description": description, "datasource": DS,
          "gridPos": {"x": x, "y": y, "w": w, "h": h}, "targets": targets,
          "transformations": [*transformations_extra, {"id": "organize", "options": {
@@ -85,14 +72,11 @@ def table(title, x, y, w, h, targets, order, transformations_extra=(), overrides
 
 
 def keep_only(*fields):
-    """Drop every field of the joined frame except these (Time, __name__, instance, job, values of helper queries)."""
     return {"id": "filterFieldsByName", "options": {"include": {"names": list(fields)}}}
 
 
-# --- PromQL pieces ------------------------------------------------------------------------------
 CANARY = 'fleet_release_status_info{status="canary"}'
 MONITOR_UP = 'up{job="fleet-monitor"} == 1'
-# edges that report the canary release, per canary version (0 when none has it yet)
 UPDATED = (f"(count by (version) (edge_release_info and on(version) {CANARY})"
            f" or group by (version) ({CANARY}) * 0)")
 PROGRESS = " or ".join(f'label_replace({UPDATED} == {n}, "progress", "{n} of 3 nodes updated", "", "")'
@@ -103,12 +87,10 @@ OUTCOME = ('label_replace(label_replace(topk(1, fleet_release_status_info{status
 
 
 def release_label(expr, out="release", version="version"):
-    """'<semver> (v<version>)' as a new label."""
     joined = f'label_join({expr}, "{out}", " (v", "semver", "{version}")'
     return f'label_replace({joined}, "{out}", "$1)", "{out}", "(.+)")'
 
 
-# --- ROW 1: deployment overview -----------------------------------------------------------------
 row("Deployment Overview", 0)
 
 card("Production Release", 0, 5,
@@ -154,7 +136,6 @@ card("Retraining Pending", 20, 4,
      defaults={"mappings": mapping({"0": ("No", GRAY), "1": ("Yes", AMBER)}), "noValue": "Router not reporting",
                "color": {"mode": "fixed", "fixedColor": GRAY}})
 
-# --- ROW 2: release registry & edge deployments --------------------------------------------------
 row("Release Registry & Edge Deployments", 5)
 
 table("MLflow Release Registry", 0, 6, 12, 9,
@@ -166,7 +147,7 @@ table("MLflow Release Registry", 0, 6, 12, 9,
       description="Every rul-release version, newest MLflow version first (semvers can be registered out of order)")
 
 table("Deployed Release by Edge Node", 12, 6, 12, 9,
-      [target('max by (edge) (up{job="edges"})', "A", table=True),  # one row per configured edge, even when down
+      [target('max by (edge) (up{job="edges"})', "A", table=True),
        target(f'max by (edge, release) ({release_label("edge_release_info")})', "B", table=True),
        target("round(sum by (edge) (increase(edge_predictions_total[60s])))", "C", table=True)],
       {"edge": "Edge Node", "release": "Deployed Release", "Value #C": "Predictions in Last 60s"},
@@ -178,7 +159,6 @@ table("Deployed Release by Edge Node", 12, 6, 12, 9,
       description="The release each edge reports on its own metrics board (rollout order edge3, edge2, edge1). "
                   "Predictions: increase of the successful prediction counter over 60 s (an estimate).")
 
-# --- ROW 3: monitor decisions & retraining requests ----------------------------------------------
 row("Monitor Decisions & Retraining Requests", 15)
 
 MONITOR_EVENTS = 'fleet_event_info{role=~"$source", action=~"$decision", role!="router"}'
@@ -214,9 +194,7 @@ history = table(
                 "Simulation step and request status: Inspect > Data.")
 history["options"]["cellHeight"] = "md"
 
-# --- variables scoped to the event table ---------------------------------------------------------
 def custom_variable(name, label, options):
-    """options: [(text, regex value)]; All matches everything."""
     return {"name": name, "label": label, "type": "custom", "includeAll": True, "allValue": ".*", "multi": False,
             "query": ", ".join(f"{t} : {v}" for t, v in options),
             "current": {"selected": True, "text": "All", "value": "$__all"},
@@ -226,7 +204,6 @@ def custom_variable(name, label, options):
 variables = [
     custom_variable("source", "Source", [("Active Monitor", "active"), ("Shadow Monitor", "shadow"),
                                          ("Router", "router")]),
-    # RETRAIN also matches the router's RETRAIN_REQUEST rows, so a RETRAIN and what became of it show together
     custom_variable("decision", "Decision", [("RETRAIN", "RETRAIN.*"), ("INVESTIGATE", "INVESTIGATE"),
                                              ("RECALIBRATE", "RECALIBRATE"), ("INSPECT ENGINE", "INSPECT ENGINE"),
                                              ("harm_confirmed", "harm_confirmed")]),
@@ -250,7 +227,7 @@ DESCRIPTIONS = {
     "Decision & Retraining Request History":
         "Records what the fleet monitors detected and how the router handled retraining requests. Active Monitor decisions can trigger action. Shadow Monitor decisions are recorded for evaluation. Router events show whether a retraining request was queued, sent to Jenkins, or identified as a duplicate.",
 }
-for p in panels:  # the text behind each panel's info icon
+for p in panels:
     if p["title"] in DESCRIPTIONS:
         p["description"] = DESCRIPTIONS[p["title"]]
 

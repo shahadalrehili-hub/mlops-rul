@@ -1,4 +1,3 @@
-"""Unit tests: release states move only along the allowed lifecycle."""
 from types import SimpleNamespace
 
 import pytest
@@ -7,7 +6,6 @@ from mlops import lifecycle as L
 
 
 class FakeRegistry:
-    """In-memory stand-in for the parts of MlflowClient the lifecycle uses."""
 
     def __init__(self, versions):
         self.tags = {str(v): {} for v in versions}
@@ -95,7 +93,6 @@ def test_edge_versions_are_recorded():
 
 
 class RegistryWithRuns(FakeRegistry):
-    """Also keeps the run tags, like MLflow's experiment pages."""
 
     def __init__(self, versions):
         super().__init__(versions)

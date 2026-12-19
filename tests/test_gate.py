@@ -1,4 +1,3 @@
-"""Unit tests: the retrain gate compares the new release with production on old and new engines."""
 from mlops.gate import evaluate
 
 

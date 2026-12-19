@@ -6,7 +6,6 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  # Edge inference services (metrics board of edge/service.py on each node)
   - job_name: edges
     static_configs:
       - targets: ["192.168.64.6:8000"]
@@ -16,7 +15,6 @@ scrape_configs:
       - targets: ["192.168.64.8:8000"]
         labels: {edge: edge3}
 
-  # Services on the Mac, outside Docker
   - job_name: fleet-monitor
     static_configs:
       - targets: ["host.docker.internal:8010"]

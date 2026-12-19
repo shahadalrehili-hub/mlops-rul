@@ -1,25 +1,3 @@
-"""Release lifecycle in the MLflow model registry.
-
-Each release (model + monitor) is one version of the registered model 'rul-release'.
-Its state is the version tag 'status':
-
-    candidate   registered, waiting for validation
-    ready       passed the quality gate
-    canary      staged rollout to the edges in progress
-    production  running on all edges, with its monitor active
-    previous    the stable release before production, kept for rollback
-    failed      failed the gate or the rollout (tags 'failed_reason', 'failed_edge')
-    retired     an older stable release, kept for history
-
-'production' and 'previous' are also MLflow aliases, which deployment and rollback read.
-The version running on each edge is a tag of the registered model: 'edge1_version', ...
-For the experiment pages, each state is mirrored as the tag 'Release Status' on the version's run and
-logged model (MLflow's own 'Status' column there only says whether the model files were saved).
-
-    python -m mlops.lifecycle --status
-    python -m mlops.lifecycle --version 1 --to ready --reason "baseline release"
-    python -m mlops.lifecycle --sync          # write 'Release Status' for every version
-"""
 import argparse
 import os
 
@@ -52,7 +30,6 @@ def alias(client, name):
 
 
 def set_status(client, version, new, reason=None, edge=None):
-    """Move one version to a new state, refusing transitions the lifecycle does not allow."""
     current = status(client, version)
     if new not in ALLOWED.get(current, set()):
         raise LifecycleError(f"v{version}: {current} -> {new} is not allowed")
@@ -69,7 +46,6 @@ def set_status(client, version, new, reason=None, edge=None):
 
 
 def mirror(client, version, state):
-    """Show the state on the experiment pages too: tag 'Release Status' on the run and the logged model."""
     mv = client.get_model_version(MODEL_NAME, str(version))
     try:
         if getattr(mv, "run_id", None):
@@ -78,12 +54,11 @@ def mirror(client, version, state):
         model_id = getattr(mv, "model_id", None) or (source[len("models:/"):] if source.startswith("models:/m-") else None)
         if model_id and hasattr(client, "set_logged_model_tags"):
             client.set_logged_model_tags(model_id, {MIRROR_TAG: state})
-    except Exception as e:  # display only: never block a lifecycle change
+    except Exception as e:
         print(f"could not mirror the state of v{version}: {type(e).__name__}: {e}")
 
 
 def promote(client, version):
-    """Canary succeeded on every edge: the release becomes production, the old one previous."""
     old_prod, old_prev = alias(client, "production"), alias(client, "previous")
     set_status(client, version, "production", reason="passed the canary on every edge")
     if old_prev is not None and old_prev != version:
@@ -96,7 +71,6 @@ def promote(client, version):
 
 
 def rollback_production(client, reason):
-    """Production misbehaves: it becomes failed and the previous release returns to production."""
     prod, prev = alias(client, "production"), alias(client, "previous")
     if prev is None:
         raise LifecycleError("no previous release to roll back to")
@@ -107,7 +81,6 @@ def rollback_production(client, reason):
 
 
 def set_edge_version(client, edge, version):
-    """Record which release an edge is actually running."""
     client.set_registered_model_tag(MODEL_NAME, f"{edge}_version", str(version))
 
 

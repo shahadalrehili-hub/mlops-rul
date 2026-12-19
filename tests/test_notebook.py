@@ -1,4 +1,3 @@
-"""Unit tests: the edge notebook keeps each engine's full flight history."""
 from edge.notebook import Notebook
 
 

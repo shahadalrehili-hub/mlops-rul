@@ -1,4 +1,3 @@
-"""Shared fixtures for the test suite."""
 import os
 from pathlib import Path
 

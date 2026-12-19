@@ -1,14 +1,3 @@
-"""Download one rul-release version from MLflow into a folder, ready to go into the Docker image.
-
-    python3 -m edge.fetch_model --version 1          # -> build/edge-model/
-    python3 -m edge.fetch_model --alias production
-
-The folder is the complete MLflow model (release files, code and requirements.txt), plus:
-  VERSION                  MLflow version number, shown on the edge's metrics board
-  SEMVER                   release number, e.g. 1.0.0
-  image-requirements.txt   the model's requirements with mlflow-skinny instead of the full mlflow
-                           (no server is needed to load a model)
-"""
 import argparse
 import os
 import shutil

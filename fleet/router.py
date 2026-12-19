@@ -1,20 +1,3 @@
-"""Decision router: the fleet monitor's RETRAIN decision starts the Jenkins retrain job, once and safely.
-
-    python -m fleet.router --new-data FD002        # needs JENKINS_USER and JENKINS_TOKEN (API token)
-
-Only the active monitor's RETRAIN acts (topic fleet/events/active); shadow decisions never do.
-INVESTIGATE, RECALIBRATE, INSPECT ENGINE and harm_confirmed are recorded by the fleet monitor only.
-
-A RETRAIN becomes a request. A request
-  - is a duplicate (recorded, never sent) when the production release already has one: one automatic
-    retrain per production release; a new release brings a new monitor and its own RETRAIN
-  - stays pending while a retrain or rollout runs in Jenkins, a release is in canary,
-    or the labelled data of the new kind is not available yet
-  - is sent to Jenkins (job 'retrain', Build with Parameters) as soon as nothing blocks it
-Requests are kept in a state file, so a restart neither forgets nor repeats them.
---new-data names the labelled data set the RETRAIN refers to (in the simulation, the subset the
-scenario's new engines come from; Abeer's retrain_new.py trains on FD001 + that set).
-"""
 import argparse
 import base64
 import json
@@ -52,7 +35,6 @@ class Jenkins:
 
 
 class Router:
-    """Request bookkeeping and the rules above; Jenkins, MLflow and the data check are passed in."""
 
     def __init__(self, state_file, jenkins, canary_running, data_ready, new_data, record=print):
         self.state_file, self.jenkins, self.new_data = Path(state_file), jenkins, new_data
@@ -88,7 +70,6 @@ class Router:
         return out
 
     def tick(self):
-        """Send the waiting request if nothing blocks it."""
         with self.lock:
             waiting = [r for r in self.requests if r["status"] == "pending"]
             PENDING.set(1 if waiting else 0)
@@ -165,7 +146,7 @@ def main():
     while True:
         try:
             router.tick()
-        except Exception as e:  # Jenkins or MLflow briefly unreachable: try again next time
+        except Exception as e:
             print(f"could not check the pipeline: {type(e).__name__}: {e}", flush=True)
         time.sleep(15)
 

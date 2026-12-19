@@ -1,11 +1,3 @@
-"""Register a release folder (model + monitor) as one new version of 'rul-release', state candidate.
-
-    python -m mlops.register_release results/02_models/models --semver 1.0.0 --note "Baseline release"
-    python -m mlops.register_release build/release --bump minor --note "Retrained on FD001 + FD002"
-
-The folder holds deployed.json, the model file, its pipeline and the monitor (monitor_v*.joblib/.json),
-and retrain_report.json when it comes from a retrain. Registering does not deploy anything.
-"""
 import argparse
 import json
 import os
@@ -34,8 +26,6 @@ def release_files(folder):
 
 
 def release_metrics(folder):
-    """Test scores: from retrain_report.json after a retrain, else from the model card of the first release,
-    else None (a release folder downloaded from MLflow may have neither)."""
     report = folder / "retrain_report.json"
     if report.exists():
         r = json.loads(report.read_text())
@@ -53,8 +43,6 @@ def release_metrics(folder):
 
 
 def next_semver(client, bump):
-    """The production release's semver, bumped; skipping numbers already taken (e.g. by a failed release).
-    Without a production release: the latest semver, bumped. The first release is 1.0.0."""
     versions = client.search_model_versions(f"name = '{L.MODEL_NAME}'")
     taken = {tuple(int(x) for x in v.tags["semver"].split(".")) for v in versions if v.tags.get("semver")}
     if not taken:
